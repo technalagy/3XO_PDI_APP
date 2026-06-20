@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>XUV 3XO — PDI Checklist</title>
+<style>
+/* ── RESET ── */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:#F0F4F8;color:#0F172A;min-height:100vh}
+
+/* ── TOP BAR ── */
+#top-bar{position:sticky;top:0;z-index:50;background:#fff;padding:12px 16px 0;box-shadow:0 1px 0 #E2E8F0}
+.top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.car-label{color:#64748B;font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.car-name{color:#0F172A;font-size:14px;font-weight:800;margin-top:1px}
+.score-pill{background:#fff;border:1.5px solid #E2E8F0;border-radius:20px;padding:5px 12px;text-align:right;min-width:76px}
+.score-num{display:block;font-size:16px;font-weight:800;color:#2563EB;line-height:1}
+.score-pct{display:block;font-size:10px;font-weight:600;color:#64748B;line-height:1;margin-top:1px}
+.progress-track{height:3px;background:#F1F5F9;overflow:hidden;margin-bottom:0}
+.progress-fill{height:100%;transition:width .4s ease,background-color .4s;background:#EF4444;width:0%}
+
+/* ── MAIN ── */
+main{padding:14px 12px 110px;max-width:700px;margin:0 auto}
+
+/* ── SECTION CARD ── */
+.sect{background:#fff;border-radius:14px;overflow:hidden;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04)}
+.sect-hdr{display:flex;align-items:center;padding:13px 14px;cursor:pointer;gap:10px;user-select:none;background:#fff;border-bottom:1px solid transparent;transition:background .12s}
+.sect.open .sect-hdr{border-bottom-color:#F1F5F9}
+.sect-hdr:active{background:#F8FAFC}
+.sect-hdr-inner{display:flex;align-items:center;flex:1;min-width:0;gap:10px}
+.sect-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sect-title{flex:1;color:#0F172A;font-size:13px;font-weight:700;line-height:1.2}
+.sect-badge{padding:3px 9px;border-radius:10px;font-size:11px;font-weight:700;background:#F1F5F9;color:#64748B;white-space:nowrap;flex-shrink:0}
+.sect-badge.complete{background:#DCFCE7;color:#15803D}
+.sect-arrow{color:#CBD5E1;font-size:9px;transition:transform .25s;flex-shrink:0}
+.sect.open .sect-arrow{transform:rotate(180deg)}
+.sect-body{display:none}
+.sect.open .sect-body{display:block}
+
+/* Section mini-progress */
+.sect-prog{height:2px;background:#F1F5F9}
+.sect-prog-fill{height:100%;transition:width .4s,background .4s;background:#2563EB}
+
+/* ── SUBSECTION ── */
+.subsect{background:#F8FAFC;padding:7px 14px;font-size:10.5px;font-weight:700;color:#64748B;letter-spacing:.3px;text-transform:uppercase;border-bottom:1px solid #F1F5F9;border-top:1px solid #F1F5F9}
+
+/* ── NOTE ROW ── */
+.note-row{background:#FFFBEB;border-left:3px solid #F59E0B;padding:8px 12px 8px 13px;font-size:11.5px;color:#92400E;font-style:italic;line-height:1.45}
+
+/* ── ITEM ROWS ── */
+.item-row{border-bottom:1px solid #F8FAFC;padding:11px 14px;transition:background .12s}
+.item-row:last-child{border-bottom:none}
+.item-row.checked{background:#F0FDF4}
+
+.item-main{display:flex;align-items:flex-start;gap:11px}
+.cb-wrap{flex-shrink:0;padding-top:1px}
+.cb-wrap input[type=checkbox]{width:20px;height:20px;cursor:pointer;accent-color:#2563EB;border-radius:4px}
+.item-content{flex:1;min-width:0}
+.item-num{font-size:9px;color:#CBD5E1;font-weight:700;letter-spacing:.4px;line-height:1;margin-bottom:2px}
+.item-text{font-size:13px;color:#1E293B;line-height:1.45;word-break:break-word}
+.item-row.checked .item-text{color:#94A3B8;text-decoration:line-through;text-decoration-color:#22C55E}
+
+/* ── WRITE FIELD ── */
+.write-wrap{margin-top:7px}
+.write-lbl{font-size:10px;color:#94A3B8;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.write-wrap input[type=text]{width:100%;border:1.5px solid #E2E8F0;border-radius:8px;padding:7px 10px;font-size:13px;color:#0F172A;background:#F8FAFC;outline:none;font-family:inherit;transition:border-color .2s,background .2s,box-shadow .2s}
+.write-wrap input[type=text]:focus{border-color:#2563EB;background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+
+/* ── INFO ROW ── */
+.info-row{padding:10px 14px;border-bottom:1px solid #F8FAFC}
+.info-row:last-child{border-bottom:none}
+.info-lbl{font-size:11px;color:#64748B;font-weight:600;margin-bottom:5px}
+.info-row input[type=text]{width:100%;border:none;border-bottom:1.5px solid #E2E8F0;padding:5px 2px;font-size:13px;color:#0F172A;background:transparent;outline:none;font-family:inherit;transition:border-color .2s}
+.info-row input[type=text]:focus{border-bottom-color:#2563EB}
+.info-row input[type=text]::placeholder{color:#CBD5E1}
+
+/* ── BOTTOM BAR ── */
+#btm-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 14px 20px;display:flex;gap:8px;box-shadow:0 -1px 0 #E2E8F0,0 -4px 20px rgba(0,0,0,.06);z-index:50}
+#btm-bar button{flex:1;padding:13px;border:none;border-radius:11px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity .15s,transform .1s}
+#btm-bar button:active{opacity:.82;transform:scale(.98)}
+#btn-summary{background:#2563EB;color:#fff}
+#btn-reset{background:#F1F5F9;color:#64748B;font-size:12px}
+.save-hint{text-align:center;font-size:10px;color:#94A3B8;margin-top:6px;width:100%}
+
+/* ── SUMMARY MODAL ── */
+#modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:100;overflow-y:auto;padding:16px}
+#modal.open{display:block}
+.modal-box{background:#fff;border-radius:18px;max-width:640px;margin:0 auto;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.modal-hdr{background:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #F1F5F9}
+.modal-hdr h2{font-size:15px;font-weight:800;color:#0F172A}
+.modal-close{background:none;border:none;color:#94A3B8;font-size:22px;cursor:pointer;line-height:1;padding:0}
+.modal-hero{text-align:center;padding:24px 20px 16px;border-bottom:1px solid #F1F5F9}
+.hero-pct{font-size:64px;font-weight:900;line-height:1;color:#0F172A}
+.hero-sub{font-size:13px;color:#64748B;margin-top:4px}
+.hero-verdict{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700}
+.verdict-red{background:#FEF2F2;color:#DC2626}
+.verdict-amber{background:#FFFBEB;color:#D97706}
+.verdict-green{background:#F0FDF4;color:#16A34A}
+.modal-sections{padding:16px 18px;border-bottom:1px solid #F1F5F9}
+.modal-sections h3{font-size:11px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px}
+.ms-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ms-name{flex:1;font-size:12px;color:#374151;font-weight:600}
+.ms-bar-wrap{width:90px;height:5px;background:#F1F5F9;border-radius:3px;overflow:hidden;flex-shrink:0}
+.ms-bar{height:100%;border-radius:3px;transition:width .4s}
+.ms-count{font-size:11px;color:#94A3B8;width:34px;text-align:right;flex-shrink:0}
+.modal-pending{padding:16px 18px 20px}
+.modal-pending h3{font-size:12px;font-weight:700;color:#DC2626;margin-bottom:10px}
+.p-item{font-size:12px;color:#475569;padding:6px 0;border-bottom:1px solid #F8FAFC;display:flex;gap:8px;line-height:1.35}
+.p-num{color:#CBD5E1;font-weight:700;flex-shrink:0;font-size:11px;padding-top:1px}
+.modal-all-done{padding:20px;text-align:center;color:#16A34A;font-size:13px;font-weight:600}
+.btn-print{background:#22C55E;border:none;color:#fff;font-size:13px;font-weight:700;padding:7px 14px;border-radius:8px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:5px}
+.btn-print:active{opacity:.8}
+
+/* ── PRINT DOC (hidden on screen) ── */
+#print-doc{display:none}
+
+/* ── INFO BUTTON ── */
+.info-btn{width:22px;height:22px;border-radius:50%;background:#F1F5F9;border:1px solid #E2E8F0;color:#64748B;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0;margin-top:1px;font-family:Georgia,serif;line-height:1;transition:all .15s}
+.info-btn:active{background:#2563EB;color:#fff;border-color:#2563EB}
+
+/* ── HELP MODAL ── */
+#help-modal{display:none;position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.5);align-items:flex-end}
+#help-modal.open{display:flex}
+.help-box{background:#fff;width:100%;max-width:700px;margin:0 auto;border-radius:18px 18px 0 0;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 32px rgba(0,0,0,.12)}
+.help-hdr{background:#fff;padding:14px 16px 10px;display:flex;align-items:flex-start;gap:10px;flex-shrink:0;border-bottom:1px solid #F1F5F9}
+.help-title{flex:1;color:#0F172A;font-size:13px;font-weight:700;line-height:1.3}
+.help-close{background:none;border:none;color:#94A3B8;font-size:22px;cursor:pointer;line-height:1;padding:0 2px;flex-shrink:0}
+.help-body{overflow-y:auto;padding:14px 16px 24px;-webkit-overflow-scrolling:touch;flex:1;background:#fff}
+.help-img-wrap{margin-bottom:14px;overflow:hidden;border-radius:10px}
+.hb{margin-bottom:12px}
+.hb-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.lb-w{color:#0E7490}.lb-h{color:#2563EB}.lb-g{color:#16A34A}.lb-b{color:#DC2626}
+.hb-txt{font-size:13px;line-height:1.6;color:#334155}
+
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{background:#fff!important;margin:0;padding:0}
+  #top-bar,#main-content,#btm-bar,#modal{display:none!important}
+  #print-doc{display:block!important;font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#111;padding:0;margin:0}
+
+  /* print header */
+  .pr-header{background:#1B2A4A!important;color:#fff!important;padding:10mm 12mm 8mm;page-break-after:avoid}
+  .pr-header-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4mm}
+  .pr-car{font-size:16pt;font-weight:900;color:#fff!important;line-height:1.1}
+  .pr-sub{font-size:9pt;color:#94B4D4!important;margin-top:2mm}
+  .pr-score-box{background:#fff!important;border-radius:8px;padding:4mm 8mm;text-align:center;min-width:32mm}
+  .pr-score-big{font-size:22pt;font-weight:900;color:#1B2A4A!important;line-height:1}
+  .pr-score-lbl{font-size:7.5pt;color:#555!important;margin-top:1mm}
+  .pr-score-verdict{font-size:8pt;font-weight:700;color:#fff!important;margin-top:3mm}
+  .pr-progress-track{height:4px;background:rgba(255,255,255,.2)!important;border-radius:2px;margin-top:3mm}
+  .pr-progress-fill{height:100%;border-radius:2px}
+
+  /* print info table */
+  .pr-info-block{padding:5mm 12mm;border-bottom:1px solid #e5e7eb;page-break-inside:avoid}
+  .pr-info-title{font-size:9pt;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.5pt;margin-bottom:3mm}
+  .pr-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:2mm 8mm}
+  .pr-info-field{border-bottom:1px solid #e5e7eb;padding-bottom:1.5mm;margin-bottom:1mm}
+  .pr-info-lbl{font-size:7pt;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.3pt}
+  .pr-info-val{font-size:9pt;color:#111;min-height:4mm;font-weight:600}
+  .pr-info-val.empty{color:#D1D5DB;font-style:italic;font-weight:400}
+
+  /* section blocks */
+  .pr-section{padding:4mm 12mm 0;page-break-inside:avoid}
+  .pr-section-hdr{display:flex;align-items:center;gap:3mm;padding:3mm 4mm;border-radius:4px;margin-bottom:2mm;page-break-after:avoid}
+  .pr-section-title{flex:1;font-size:10pt;font-weight:800;color:#fff!important}
+  .pr-section-score{font-size:8.5pt;font-weight:700;color:#fff!important;background:rgba(255,255,255,.25)!important;padding:1.5mm 4mm;border-radius:10px}
+
+  /* subsection */
+  .pr-subsect{font-size:8pt;font-weight:700;color:#1E4080;background:#EBF3FF!important;padding:2mm 3mm;margin:2mm 0 1mm;border-radius:3px;page-break-after:avoid}
+
+  /* note */
+  .pr-note{font-size:7.5pt;font-style:italic;color:#92400E;background:#FFFBEB!important;border-left:3px solid #F59E0B!important;padding:2mm 3mm;margin:1.5mm 0;line-height:1.4}
+
+  /* item rows */
+  .pr-item{display:flex;align-items:flex-start;gap:2.5mm;padding:1.5mm 0;border-bottom:.5pt solid #F3F4F6;min-height:5.5mm}
+  .pr-item:last-child{border-bottom:none}
+  .pr-cb{width:4mm;height:4mm;border:1pt solid #9CA3AF;border-radius:1px;flex-shrink:0;margin-top:.5mm;display:flex;align-items:center;justify-content:center;font-size:8pt;font-weight:900}
+  .pr-cb.ticked{border-color:#16A34A!important;background:#DCFCE7!important;color:#16A34A!important}
+  .pr-cb.unticked{border-color:#D1D5DB!important;background:#fff!important;color:transparent}
+  .pr-item-right{flex:1;min-width:0}
+  .pr-item-num{font-size:6.5pt;color:#9CA3AF;font-weight:700;letter-spacing:.3pt;line-height:1;margin-bottom:.5mm}
+  .pr-item-text{font-size:8.5pt;color:#111;line-height:1.35}
+  .pr-item-text.done{color:#9CA3AF;text-decoration:line-through}
+  .pr-write-val{font-size:8pt;color:#1F5FA6;font-weight:600;margin-top:.5mm;padding:.5mm 2mm;background:#EFF6FF!important;border-radius:2px;display:inline-block}
+  .pr-write-blank{font-size:7.5pt;color:#D1D5DB;font-style:italic;margin-top:.5mm}
+
+  /* section summary table */
+  .pr-summary-block{padding:4mm 12mm;page-break-inside:avoid}
+  .pr-summary-title{font-size:9pt;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.5pt;margin-bottom:3mm}
+  .pr-sum-row{display:flex;align-items:center;gap:3mm;margin-bottom:2mm}
+  .pr-sum-name{flex:1;font-size:8.5pt;color:#374151;font-weight:600}
+  .pr-sum-bar-wrap{width:40mm;height:3mm;background:#E5E7EB!important;border-radius:2px;overflow:hidden}
+  .pr-sum-bar{height:100%;border-radius:2px}
+  .pr-sum-count{font-size:8pt;color:#6B7280;width:12mm;text-align:right;flex-shrink:0}
+
+  /* issues */
+  .pr-issues-block{padding:4mm 12mm;page-break-inside:avoid}
+  .pr-issues-title{font-size:9pt;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.5pt;margin-bottom:3mm}
+  .pr-issue-field{border-bottom:1pt solid #E5E7EB;padding:2mm 0 3mm;margin-bottom:2mm}
+  .pr-issue-lbl{font-size:7pt;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.3pt;margin-bottom:1mm}
+  .pr-issue-val{font-size:8.5pt;color:#111;min-height:5mm}
+  .pr-issue-val.empty{color:#D1D5DB;font-style:italic}
+
+  /* signature */
+  .pr-sig{padding:4mm 12mm 8mm;border-top:1pt solid #E5E7EB;display:flex;gap:8mm;flex-wrap:wrap;page-break-inside:avoid}
+  .pr-sig-field{flex:1;min-width:40mm}
+  .pr-sig-lbl{font-size:7pt;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.3pt;margin-bottom:4mm}
+  .pr-sig-line{border-bottom:1pt solid #374151;height:8mm}
+
+  /* footer */
+  .pr-footer{text-align:center;padding:3mm 12mm 5mm;font-size:7pt;color:#9CA3AF;border-top:1pt solid #E5E7EB}
+
+  /* page breaks */
+  .pr-section{page-break-inside:auto}
+  .pr-pagebreak{page-break-before:always;height:0;display:block}
+}
+
+/* ── HELP MODAL ── */
+#help-modal{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);align-items:flex-end}
+#help-modal.open{display:flex}
+.help-box{background:#fff;width:100%;max-width:700px;margin:0 auto;border-radius:18px 18px 0 0;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.help-hdr{background:#1B2A4A;padding:14px 16px 10px;display:flex;align-items:flex-start;gap:10px;flex-shrink:0}
+.help-title{flex:1;color:#fff;font-size:13px;font-weight:700;line-height:1.3}
+.help-close{background:none;border:none;color:#94B4D4;font-size:22px;cursor:pointer;line-height:1;padding:0 2px;flex-shrink:0}
+.help-body{overflow-y:auto;padding:14px 16px 24px;-webkit-overflow-scrolling:touch;flex:1}
+.help-img-wrap{margin-bottom:14px;overflow:hidden;border-radius:8px}
+.hb{margin-bottom:12px}
+.hb-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.lb-w{color:#0E7490}.lb-h{color:#1D4ED8}.lb-g{color:#15803D}.lb-b{color:#B91C1C}
+.hb-txt{font-size:13px;line-height:1.55;color:#1F2937}
+.info-btn{width:22px;height:22px;border-radius:50%;background:#EBF2FB;border:1px solid #C8D9F0;color:#1F5FA6;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0;margin-top:1px;font-family:Georgia,serif;line-height:1;transition:background .15s}
+.info-btn:active{background:#1F5FA6;color:#fff}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="top-bar">
+  <div class="top-row">
+    <div>
+      <div class="car-label">XUV 3XO · AX5 Petrol AT</div>
+      <div class="car-name">Pre-Delivery Inspection</div>
+    </div>
+    <div class="score-pill">
+      <span class="score-num" id="score-num">0/0</span>
+      <span class="score-pct" id="score-pct">0%</span>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+</div>
+
+<main id="main-content"></main>
+
+<!-- BOTTOM BAR -->
+<div id="btm-bar">
+  <button id="btn-summary" onclick="openSummary()">📊 View Summary</button>
+  <button id="btn-reset" onclick="resetAll()">↺ Reset</button>
+  <div class="save-hint" id="save-hint">Auto-saved to browser</div>
+</div>
+
+<!-- PRINT DOCUMENT (built by JS, invisible on screen) -->
+<div id="print-doc"></div>
+
+<!-- SUMMARY MODAL -->
+<div id="modal">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h2>PDI Summary</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn-print" onclick="printReport()">🖨 Print / Save PDF</button>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+    </div>
+    <div class="modal-hero">
+      <div class="hero-pct" id="m-pct">0%</div>
+      <div class="hero-sub" id="m-sub">0 of 0 items checked</div>
+      <div class="hero-verdict" id="m-verdict"></div>
+    </div>
+    <div class="modal-sections">
+      <h3>Section Breakdown</h3>
+      <div id="m-sections"></div>
+    </div>
+    <div class="modal-pending" id="m-pending-wrap">
+      <h3 id="m-pending-title">Unchecked Items</h3>
+      <div id="m-pending"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// CHECKLIST DATA
+// ═══════════════════════════════════════════════════════════════════
+// types: 'info' (no score, text input), 'note' (callout),
+//        'subsect' (divider), 'check' (scored),
+//        'write' (scored + text input)
+
+const SECTIONS = [
+{
+  id:'details', title:'Inspection Details', emoji:'📋', color:'#374151',
+  items:[
+    {type:'info',id:'d1',text:'Date of Inspection'},
+    {type:'info',id:'d2',text:'Dealer Name & Location'},
+    {type:'info',id:'d3',text:'Sales Advisor Name & Contact'},
+    {type:'info',id:'d4',text:'Booked Variant & Colour'},
+    {type:'info',id:'d5',text:'VIN Number  (photograph the chassis plate)'},
+    {type:'info',id:'d6',text:'Engine Number'},
+    {type:'info',id:'d7',text:'Chassis Number'},
+    {type:'info',id:'d8',text:'Odometer Reading  (accept < 50 km)'},
+    {type:'info',id:'d9',text:'Manufacturing Month & Year  (decode from VIN)'},
+  ]
+},
+{
+  id:'s0', title:'0 — Pre-Inspection', emoji:'🔍', color:'#1F5FA6',
+  items:[
+    {type:'check',id:'0.01',text:'Variant on invoice matches booking: AX5 Petrol AT'},
+    {type:'check',id:'0.02',text:'Colour matches booking — check roof too if dual-tone'},
+    {type:'check',id:'0.03',text:'Ask dealer to confirm NO open recalls or service campaigns on this VIN'},
+    {type:'check',id:'0.04',text:'Car inspected in BRIGHT DAYLIGHT — not inside a dim showroom'},
+    {type:'check',id:'0.05',text:'Car is NOT polished — polish conceals paint defects (washed is fine)'},
+    {type:'check',id:'0.06',text:'All 4 corner tyres + spare are same brand and size'},
+    {type:'check',id:'0.07',text:'Spare tyre (space-saver) present under boot floor'},
+    {type:'check',id:'0.08',text:'Jack, lug wrench & complete tool kit present in boot'},
+  ]
+},
+{
+  id:'sA', title:'A — Exterior', emoji:'🚗', color:'#0E7490',
+  items:[
+    {type:'subsect',text:'A1 · Body & Paint'},
+    {type:'check',id:'A.01',text:'Walk around the car multiple times from different angles & distances'},
+    {type:'check',id:'A.02',text:'Check all panels for dents, dings, ripples, and scratches'},
+    {type:'check',id:'A.03',text:'Sight along each panel in sunlight — blurry/distorted reflection = repainted panel'},
+    {type:'check',id:'A.04',text:'Door edges & rubber beading — paint overspray here = prior bodywork done'},
+    {type:'check',id:'A.05',text:'Panel gaps all around the car — uniform and consistent'},
+    {type:'check',id:'A.06',text:'Open all doors — inspect A/B/C pillars, sills & hinges for scratches or rust'},
+    {type:'check',id:'A.07',text:'Door jambs (shut panels) — paint quality intact, no rust starting'},
+    {type:'check',id:'A.08',text:'Roof — no dents; sunroof glass scratch-free; rubber seal fully intact'},
+    {type:'check',id:'A.09',text:'Boot lid area — seal intact; no rust at base of tailgate'},
+    {type:'check',id:'A.10',text:'Fuel filler flap opens from inside lever; cap fits and seals properly'},
+    {type:'check',id:'A.11',text:'Shark fin antenna on roof — no damage, not loose'},
+    {type:'subsect',text:'A2 · Glass & Lights'},
+    {type:'check',id:'A.12',text:'Windshield — no chips, cracks or deep scratches'},
+    {type:'check',id:'A.13',text:'All windows & rear windshield carry the SAME serial number (AGS/Saint-Gobain)'},
+    {type:'check',id:'A.14',text:'Bi-LED projector headlamps — no damage, scratches or moisture inside'},
+    {type:'check',id:'A.15',text:'DRLs (daytime running lights) — physically intact'},
+    {type:'check',id:'A.16',text:'Infinity LED tail lamps — no cracks or damage'},
+    {type:'check',id:'A.17',text:'Front & rear indicator housings — physically intact'},
+    {type:'note',text:'⚠ AX5 does NOT have fog lamps — do not pay for them if not on invoice'},
+    {type:'subsect',text:'A3 · Doors, Bonnet & Boot'},
+    {type:'check',id:'A.18',text:'All 4 doors open/close smoothly — good seal, no rattles'},
+    {type:'check',id:'A.19',text:'All door locks correct — including child lock on both rear doors'},
+    {type:'check',id:'A.20',text:'Bonnet release lever (inside) works; bonnet stays up on its own'},
+    {type:'check',id:'A.21',text:'All exterior and interior door handles — finish intact, function OK'},
+    {type:'check',id:'A.22',text:'Boot lid opens/closes smoothly; external lock OK'},
+    {type:'subsect',text:'A4 · Wheels & Tyres'},
+    {type:'write',id:'A.23',text:'FR tyre — Brand & Mfg Date (WWYYY on sidewall)',wlbl:'Brand / Date'},
+    {type:'write',id:'A.24',text:'FL tyre — Brand & Mfg Date (WWYYY on sidewall)',wlbl:'Brand / Date'},
+    {type:'write',id:'A.25',text:'RR tyre — Brand & Mfg Date (WWYYY on sidewall)',wlbl:'Brand / Date'},
+    {type:'write',id:'A.26',text:'RL tyre — Brand & Mfg Date (WWYYY on sidewall)',wlbl:'Brand / Date'},
+    {type:'write',id:'A.27',text:'Spare tyre — Brand, Mfg Date & Inflation Pressure',wlbl:'Brand / Date / PSI'},
+    {type:'check',id:'A.28',text:'All 4 R16 diamond-cut alloys — no kerb damage, scratches or chips'},
+    {type:'check',id:'A.29',text:'Tyre sidewalls — no bulges or cuts; tread uniform; no wear signs'},
+    {type:'check',id:'A.30',text:'Correct tyre pressure set (see door jamb sticker) before leaving'},
+  ]
+},
+{
+  id:'sB', title:'B — Underbody', emoji:'🔩', color:'#7C3AED',
+  items:[
+    {type:'note',text:'Crouch down and check all 4 sides. Mumbai coastal air = high rust risk.'},
+    {type:'check',id:'B.01',text:'Front underbody — no rust spots, no transit damage to metal'},
+    {type:'check',id:'B.02',text:'Rear underbody — no rust spots, no transit damage'},
+    {type:'check',id:'B.03',text:'Exhaust pipe & silencer — no rust, properly secured, no damage'},
+    {type:'check',id:'B.04',text:'Visible suspension arms — no cracks, rust or physical damage'},
+    {type:'check',id:'B.05',text:'Chassis / subframe (visible) — no dents or damage'},
+    {type:'check',id:'B.06',text:'No fluid drips of any kind on the ground beneath the car'},
+  ]
+},
+{
+  id:'sC', title:'C — Engine Bay', emoji:'🔧', color:'#B45309',
+  items:[
+    {type:'check',id:'C.01',text:'Factory paint marks on engine nuts & mounts are aligned (tamper check)'},
+    {type:'check',id:'C.02',text:'No oil or fluid spillage anywhere in engine bay'},
+    {type:'write',id:'C.03',text:'Engine oil — dipstick: thin & light-coloured. Dark/brown = red flag',wlbl:'Note colour observed'},
+    {type:'check',id:'C.04',text:'Coolant level — between MIN and MAX marks'},
+    {type:'check',id:'C.05',text:'Brake fluid level — between MIN and MAX marks'},
+    {type:'check',id:'C.06',text:'Windshield washer fluid — topped up'},
+    {type:'check',id:'C.07',text:'All fluid caps properly secured (coolant, oil cap, washer)'},
+    {type:'check',id:'C.08',text:'Battery terminals — no corrosion; properly connected and secured'},
+    {type:'check',id:'C.09',text:'Wiring & connectors — no spliced, chafed or damaged wires visible'},
+    {type:'check',id:'C.10',text:'Bonnet insulation pad — intact and properly clipped'},
+    {type:'check',id:'C.11',text:'Start engine — no clicking, rattling or abnormal sounds'},
+    {type:'check',id:'C.12',text:'Engine vibration — mild is normal for 3-cyl; no harsh shaking'},
+    {type:'check',id:'C.13',text:'Open bonnet with engine running — hazard lights activate automatically'},
+    {type:'check',id:'C.14',text:'With engine running — no new fluid leaks appearing'},
+  ]
+},
+{
+  id:'sD', title:'D — Interior', emoji:'🪑', color:'#065F46',
+  items:[
+    {type:'subsect',text:'D1 · Seats & Safety'},
+    {type:'check',id:'D.01',text:'All seats — no tears, stains, dirt or stitching gaps (fabric seats on AX5)'},
+    {type:'check',id:'D.02',text:'Driver seat adjustments — fore/aft, recline all work'},
+    {type:'check',id:'D.03',text:'Rear seat 60:40 fold — folds smoothly, no misalignment'},
+    {type:'check',id:'D.04',text:'All 5 seatbelts — pull sharply to test auto-lock; height adjust OK'},
+    {type:'check',id:'D.05',text:'ISOFIX child seat mounts on rear seats — present and accessible'},
+    {type:'check',id:'D.06',text:'Rear seat armrest — folds and unfolds correctly'},
+    {type:'check',id:'D.07',text:'Front seatback pockets — intact; elastic bands not stretched/broken'},
+    {type:'subsect',text:'D2 · Dashboard & Fit-Finish'},
+    {type:'check',id:'D.08',text:'Dashboard, center console, door panels, steering column — no scratches'},
+    {type:'check',id:'D.09',text:'All panel gaps and plastic fitment — flush and consistent throughout'},
+    {type:'check',id:'D.10',text:'Button labels on all switches — print clear, no fading'},
+    {type:'check',id:'D.11',text:'Roof lining — no sag or damage anywhere'},
+    {type:'check',id:'D.12',text:'Sunglass holder — opens correctly; felt lining intact'},
+    {type:'check',id:'D.13',text:'Sunvisors — pivot correctly; vanity mirrors and vanity lights both work'},
+    {type:'check',id:'D.14',text:'Armrest storage and glove box — quality OK, open/close properly'},
+    {type:'check',id:'D.15',text:'Boot lining and boot floor mat — intact and properly fitted'},
+    {type:'check',id:'D.16',text:'Cleaning strip in dash recess present; mobile pad in center console present'},
+    {type:'subsect',text:'D3 · Warning Lamps (Ignition ON, Engine OFF)'},
+    {type:'check',id:'D.17',text:'Engine oil lamp illuminates then extinguishes — normal cycle'},
+    {type:'check',id:'D.18',text:'Battery lamp glows (engine off); extinguishes after engine start'},
+    {type:'check',id:'D.19',text:'Door-open lamp shows when door open; clears when door closed'},
+    {type:'check',id:'D.20',text:'Handbrake lamp glows when engaged; clears when released'},
+    {type:'check',id:'D.21',text:'Airbag warning light appears on startup then extinguishes normally'},
+    {type:'check',id:'D.22',text:'ABS / EBD / ESP lights appear on startup and extinguish normally'},
+  ]
+},
+{
+  id:'sE', title:'E — Features & Electronics', emoji:'📱', color:'#1D4ED8',
+  items:[
+    {type:'note',text:'Start the engine before checking this section.'},
+    {type:'subsect',text:'E1 · Displays & Infotainment'},
+    {type:'check',id:'E.01',text:'10.25" digital cluster — clean startup sweep; no dead pixels; all data shown'},
+    {type:'check',id:'E.02',text:'10.25" touchscreen — no black spots or grainy patches; touch fully responsive'},
+    {type:'check',id:'E.03',text:'Scroll all touchscreen menus — no missing or greyed-out options'},
+    {type:'check',id:'E.04',text:'Wireless Android Auto — connect phone and verify fully working'},
+    {type:'check',id:'E.05',text:'Wireless Apple CarPlay — connect SEPARATELY and verify (known issue on some units)'},
+    {type:'check',id:'E.06',text:'All speakers work — play music; check audio position & equalizer'},
+    {type:'check',id:'E.07',text:'Steering-mounted controls — volume, track, call accept/reject all work'},
+    {type:'check',id:'E.08',text:'USB-C port — test charging with your own device'},
+    {type:'check',id:'E.09',text:'Bluetooth — pair phone for calls and music independently'},
+    {type:'check',id:'E.10',text:'FM / AM radio — scan and confirm reception'},
+    {type:'write',id:'E.11',text:'Adrenox Connect — SIM active; confirm via connected car settings',wlbl:'Subscription expiry date'},
+    {type:'check',id:'E.12',text:'Check for any pending OTA software updates in Adrenox / settings'},
+    {type:'check',id:'E.13',text:'MID service interval — shows correct next service km (not 0 or blank)'},
+    {type:'subsect',text:'E2 · Climate Control'},
+    {type:'check',id:'E.14',text:'Dual-zone AC — driver and passenger temperatures work independently'},
+    {type:'check',id:'E.15',text:'AC cools cabin within reasonable time — test front vents'},
+    {type:'check',id:'E.16',text:'Rear AC vents — airflow confirmed'},
+    {type:'check',id:'E.17',text:'Rear defogger — works; indicator light illuminates'},
+    {type:'check',id:'E.18',text:'Front defroster — works'},
+    {type:'subsect',text:'E3 · Convenience & Safety Features'},
+    {type:'check',id:'E.19',text:'Sunroof (single-pane) — open, tilt, close; rubber seal intact; no wind noise'},
+    {type:'check',id:'E.20',text:'Wireless charger (center console pad) — device starts charging'},
+    {type:'check',id:'E.21',text:'Push start/stop button — engine starts and stops correctly'},
+    {type:'check',id:'E.22',text:'All 4 power windows — auto up/down working; button backlights illuminated'},
+    {type:'check',id:'E.23',text:'Auto-folding ORVMs — fold/unfold from switch; adjust all directions'},
+    {type:'check',id:'E.24',text:'Auto LED headlamps — test auto on/off by covering the sensor briefly'},
+    {type:'check',id:'E.25',text:'Follow-me-home lights — function confirmed'},
+    {type:'check',id:'E.26',text:'Wiper stalk — all modes work; washer jets spray correctly'},
+    {type:'check',id:'E.27',text:'Light stalk — all positions work; L & R indicators; hazard lights'},
+    {type:'check',id:'E.28',text:'Horn — works'},
+    {type:'check',id:'E.29',text:'Reverse camera — image clear; dynamic guidelines appear when in R'},
+    {type:'check',id:'E.30',text:'Front parking sensors — active; toggle off & back on to test switch'},
+    {type:'check',id:'E.31',text:'Rear parking sensors — active and beeping correctly'},
+    {type:'check',id:'E.32',text:'Auto-dimming interior rear-view mirror (IRVM) — functional'},
+    {type:'check',id:'E.33',text:'Cruise control — engage at 40+ km/h; speed holds; cancel correctly'},
+    {type:'check',id:'E.34',text:'Hill start assist — hold briefly on ramp; car holds without rolling'},
+    {type:'check',id:'E.35',text:'Engine idle stop-start — kicks in at standstill; restarts cleanly'},
+    {type:'check',id:'E.36',text:'Boot light — illuminates when boot lid is opened'},
+    {type:'check',id:'E.37',text:'Interior lights — dome, map and reading lights all work'},
+    {type:'check',id:'E.38',text:'Child lock on both rear doors — engage and release confirmed'},
+  ]
+},
+{
+  id:'sF', title:'F — Transmission & Drive', emoji:'🛞', color:'#9D174D',
+  items:[
+    {type:'note',text:'Ask salesperson to stay quiet. Test on varied surfaces including a speed breaker.'},
+    {type:'check',id:'F.01',text:'Shift P → R → N → D: smooth, no harsh jerk or clunk at any position'},
+    {type:'check',id:'F.02',text:'Shift D → R → D (repeated): no abnormal jerk — critical AT check'},
+    {type:'check',id:'F.03',text:'6AT in motion — no whine, grinding or abnormal noise in any gear'},
+    {type:'check',id:'F.04',text:'Engine idle — no abnormal vibration or rattling sound in cabin'},
+    {type:'check',id:'F.05',text:'Power delivery from 1.2L turbo — smooth, no hesitation or stumble'},
+    {type:'check',id:'F.06',text:'Steering full lock left & right — no clicks, snaps or grinding'},
+    {type:'check',id:'F.07',text:'Steering returns to centre naturally after cornering'},
+    {type:'check',id:'F.08',text:'Brakes — firm and even pedal feel; no vibration (all-disc brakes)'},
+    {type:'check',id:'F.09',text:'ABS — apply brakes hard once; pedal pulsation felt = ABS active'},
+    {type:'check',id:'F.10',text:'Over speed breakers — no knocking or clunking from suspension'},
+    {type:'check',id:'F.11',text:'Shock absorbers — no excessive bounce, no abnormal noise'},
+    {type:'check',id:'F.12',text:'BSR check — no buzzes, squeaks or rattles from any part of cabin'},
+    {type:'check',id:'F.13',text:'NVH — no loud thuds, vibration or shaking above 40 km/h'},
+    {type:'write',id:'F.14',text:'Straight line at 40+ km/h — car does NOT pull left or right',wlbl:'Pull direction if any'},
+    {type:'check',id:'F.15',text:'All gauges functioning — speedometer, tachometer, fuel, temp, trip'},
+    {type:'check',id:'F.16',text:'Exhaust — no blue or black smoke; no unusual smell from tailpipe'},
+    {type:'check',id:'F.17',text:'Coolant temp gauge stabilises at normal range after warm-up'},
+    {type:'check',id:'F.18',text:'AC with engine load — power delivery acceptable when AC is on'},
+    {type:'write',id:'F.19',text:'Odometer reading at end of test drive',wlbl:'Reading (km)'},
+  ]
+},
+{
+  id:'sG', title:'G — Post-Drive', emoji:'🔎', color:'#166534',
+  items:[
+    {type:'check',id:'G.01',text:'Re-open bonnet — any new fluid leaks appearing after the drive?'},
+    {type:'check',id:'G.02',text:'Check ground under car — no fluid dripping on pavement after drive'},
+    {type:'check',id:'G.03',text:'Radiator cap properly seated after drive'},
+    {type:'check',id:'G.04',text:'Re-check engine oil and coolant levels after drive'},
+  ]
+},
+{
+  id:'sH', title:'H — Documents & Accessories', emoji:'📄', color:'#1E3A5F',
+  items:[
+    {type:'subsect',text:'H1 · Documents to Collect Before Leaving'},
+    {type:'check',id:'H.01',text:'Invoice — variant, colour, VIN, price all match booking exactly'},
+    {type:'check',id:'H.02',text:'Form 21 (Sale Certificate) — received and signed'},
+    {type:'check',id:'H.03',text:'Form 22 (Roadworthiness Certificate) — received'},
+    {type:'check',id:'H.04',text:'Temporary Registration (TR) plate — issued and physically affixed on car'},
+    {type:'write',id:'H.05',text:'Insurance policy document — VIN on policy matches car VIN',wlbl:'Policy number'},
+    {type:'write',id:'H.06',text:'Warranty card — check period (standard: 3 years / unlimited km)',wlbl:'Warranty expiry'},
+    {type:'check',id:'H.07',text:"Owner's manual, service booklet, emergency contact card — all present"},
+    {type:'check',id:'H.08',text:'Fastag — affixed to windshield and activated'},
+    {type:'write',id:'H.09',text:'Adrenox Connect SIM activated; subscription period confirmed',wlbl:'Subscription expiry'},
+    {type:'subsect',text:'H2 · Keys & Paid Accessories'},
+    {type:'check',id:'H.10',text:'Both key sets present — test both remotes (lock / unlock / boot release)'},
+    {type:'check',id:'H.11',text:'Floor mats (if ordered/included) — present and fitted correctly'},
+    {type:'check',id:'H.12',text:'Body cover (if ordered) — present in boot'},
+    {type:'check',id:'H.13',text:'Any other paid accessories — verify each one physically present'},
+    {type:'write',id:'H.14',text:'Fuel level at delivery (should not be near empty)',wlbl:'Fuel level noted'},
+  ]
+},
+{
+  id:'sI', title:'Issues & Observations', emoji:'⚠️', color:'#991B1B',
+  items:[
+    {type:'info',id:'iss1',text:'Issue 1 — Description & location'},
+    {type:'info',id:'iss2',text:'Issue 2 — Description & location'},
+    {type:'info',id:'iss3',text:'Issue 3 — Description & location'},
+    {type:'info',id:'iss4',text:'Issue 4 — Description & location'},
+    {type:'info',id:'iss5',text:'Issue 5 — Description & location'},
+    {type:'info',id:'iss6',text:'Dealer commitment (items to fix before/after delivery)'},
+  ]
+}
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════
+const STORE_KEY = 'xuv3xo_pdi_v2';
+
+let state = {checked:{}, written:{}};
+
+function loadState(){
+  try{
+    const s = localStorage.getItem(STORE_KEY);
+    if(s) state = JSON.parse(s);
+  }catch(e){}
+}
+
+function saveState(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    const h = document.getElementById('save-hint');
+    const now = new Date();
+    h.textContent = '✓ Saved at '+ now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){}
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SCORE
+// ═══════════════════════════════════════════════════════════════════
+function scoredItems(){
+  const all = [];
+  for(const s of SECTIONS){
+    for(const it of s.items){
+      if(it.type==='check'||it.type==='write') all.push({sectionId:s.id,sectionTitle:s.title,...it});
+    }
+  }
+  return all;
+}
+
+function calcScore(){
+  const all = scoredItems();
+  const total = all.length;
+  const checked = all.filter(it=>state.checked[it.id]).length;
+  return {total,checked,pct:total?Math.round(checked/total*100):0};
+}
+
+function sectionScore(sid){
+  const sect = SECTIONS.find(s=>s.id===sid);
+  if(!sect) return {total:0,checked:0};
+  const items = sect.items.filter(i=>i.type==='check'||i.type==='write');
+  const total = items.length;
+  const checked = items.filter(i=>state.checked[i.id]).length;
+  return {total,checked};
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// UPDATE UI
+// ═══════════════════════════════════════════════════════════════════
+function updateScore(){
+  const {total,checked,pct} = calcScore();
+  document.getElementById('score-num').textContent = checked+'/'+total;
+  document.getElementById('score-pct').textContent = pct+'%';
+  const fill = document.getElementById('prog-fill');
+  fill.style.width = pct+'%';
+  fill.style.background = pct>=80?'#22C55E':pct>=50?'#F59E0B':'#EF4444';
+
+  // Section badges
+  for(const s of SECTIONS){
+    const {total:t,checked:c} = sectionScore(s.id);
+    const badge = document.getElementById('badge-'+s.id);
+    const spfill = document.getElementById('spfill-'+s.id);
+    if(badge){
+      badge.textContent = c+'/'+t;
+      badge.className = 'sect-badge'+(t>0&&c===t?' complete':'');
+    }
+    if(spfill && t>0){
+      const p = Math.round(c/t*100);
+      spfill.style.width = p+'%';
+      spfill.style.background = p>=80?'#22C55E':p>=50?'#F59E0B':'rgba(255,255,255,0.5)';
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// BUILD DOM
+// ═══════════════════════════════════════════════════════════════════
+function buildUI(){
+  const main = document.getElementById('main-content');
+  main.innerHTML = '';
+
+  for(const sect of SECTIONS){
+    const hasScored = sect.items.some(i=>i.type==='check'||i.type==='write');
+    const isOpen = sect.id==='details' || sect.id==='s0';
+
+    const card = document.createElement('div');
+    card.className = 'sect'+(isOpen?' open':'');
+    card.id = 'sect-'+sect.id;
+
+    // Header
+    const hdr = document.createElement('div');
+    hdr.className = 'sect-hdr';
+    card.style.borderLeft = `3px solid ${sect.color}`;
+    hdr.onclick = ()=>{
+      card.classList.toggle('open');
+    };
+
+    const inner = document.createElement('div');
+    inner.className = 'sect-hdr-inner';
+
+    const icon = document.createElement('div');
+    icon.className = 'sect-icon';
+    icon.textContent = sect.emoji;
+    // Tint icon background with section colour at low opacity
+    const hex = sect.color.replace('#','');
+    const r=parseInt(hex.substr(0,2),16),g=parseInt(hex.substr(2,2),16),b=parseInt(hex.substr(4,2),16);
+    icon.style.background = `rgba(${r},${g},${b},0.12)`;
+
+    const title = document.createElement('div');
+    title.className = 'sect-title';
+    title.textContent = sect.title;
+
+    inner.appendChild(icon);
+    inner.appendChild(title);
+
+    if(hasScored){
+      const badge = document.createElement('div');
+      badge.className = 'sect-badge';
+      badge.id = 'badge-'+sect.id;
+      badge.textContent = '0/0';
+      hdr.appendChild(inner);
+      hdr.appendChild(badge);
+    } else {
+      hdr.appendChild(inner);
+    }
+
+    const arrow = document.createElement('div');
+    arrow.className = 'sect-arrow';
+    arrow.textContent = '▼';
+    hdr.appendChild(arrow);
+
+    card.appendChild(hdr);
+
+    // Section progress strip
+    if(hasScored){
+      const sp = document.createElement('div');
+      sp.className = 'sect-prog';
+      const spf = document.createElement('div');
+      spf.className = 'sect-prog-fill';
+      spf.id = 'spfill-'+sect.id;
+      spf.style.width = '0%';
+      spf.style.background = sect.color;
+      sp.appendChild(spf);
+      card.appendChild(sp);
+    }
+
+    // Body
+    const body = document.createElement('div');
+    body.className = 'sect-body';
+
+    for(const it of sect.items){
+      if(it.type==='subsect'){
+        const d = document.createElement('div');
+        d.className = 'subsect';
+        d.textContent = it.text;
+        body.appendChild(d);
+        continue;
+      }
+      if(it.type==='note'){
+        const d = document.createElement('div');
+        d.className = 'note-row';
+        d.textContent = it.text;
+        body.appendChild(d);
+        continue;
+      }
+      if(it.type==='info'){
+        const row = document.createElement('div');
+        row.className = 'info-row';
+        const lbl = document.createElement('div');
+        lbl.className = 'info-lbl';
+        lbl.textContent = it.text;
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.placeholder = 'Tap to write…';
+        inp.value = state.written[it.id]||'';
+        inp.addEventListener('input', e=>{
+          state.written[it.id] = e.target.value;
+          saveState();
+        });
+        row.appendChild(lbl);
+        row.appendChild(inp);
+        body.appendChild(row);
+        continue;
+      }
+      // check or write
+      const row = document.createElement('div');
+      row.className = 'item-row'+(state.checked[it.id]?' checked':'');
+      row.id = 'row-'+it.id;
+
+      const main2 = document.createElement('div');
+      main2.className = 'item-main';
+
+      const cbw = document.createElement('div');
+      cbw.className = 'cb-wrap';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.id = 'cb-'+it.id;
+      cb.checked = !!state.checked[it.id];
+      cb.addEventListener('change', e=>{
+        state.checked[it.id] = e.target.checked;
+        row.classList.toggle('checked', e.target.checked);
+        saveState();
+        updateScore();
+      });
+      cbw.appendChild(cb);
+
+      const cont = document.createElement('div');
+      cont.className = 'item-content';
+
+      if(it.id){
+        const num = document.createElement('div');
+        num.className = 'item-num';
+        num.textContent = it.id;
+        cont.appendChild(num);
+      }
+
+      const txt = document.createElement('div');
+      txt.className = 'item-text';
+      txt.textContent = it.text;
+      cont.appendChild(txt);
+
+      if(it.type==='write'){
+        const ww = document.createElement('div');
+        ww.className = 'write-wrap';
+        const wl = document.createElement('div');
+        wl.className = 'write-lbl';
+        wl.textContent = it.wlbl||'Note';
+        const wi = document.createElement('input');
+        wi.type = 'text';
+        wi.placeholder = 'Tap to write…';
+        wi.value = state.written[it.id]||'';
+        wi.addEventListener('input', e=>{
+          state.written[it.id] = e.target.value;
+          saveState();
+        });
+        ww.appendChild(wl);
+        ww.appendChild(wi);
+        cont.appendChild(ww);
+      }
+
+      main2.appendChild(cbw);
+      main2.appendChild(cont);
+      if(it.id&&HELP[it.id]){const ib=document.createElement('button');ib.className='info-btn';ib.textContent='i';ib.title='How to check this';ib.onclick=(e)=>{e.stopPropagation();openHelp(it.id);};main2.appendChild(ib);}
+      row.appendChild(main2);
+      body.appendChild(row);
+    }
+
+    card.appendChild(body);
+    main.appendChild(card);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SUMMARY MODAL
+// ═══════════════════════════════════════════════════════════════════
+function openSummary(){
+  const {total,checked,pct} = calcScore();
+  document.getElementById('m-pct').textContent = pct+'%';
+  document.getElementById('m-sub').textContent = checked+' of '+total+' items checked';
+
+  const verd = document.getElementById('m-verdict');
+  if(pct===100){
+    verd.textContent = '✅ All checks complete — safe to proceed';
+    verd.className = 'hero-verdict verdict-green';
+  } else if(pct>=80){
+    verd.textContent = '🟡 Almost there — resolve remaining items';
+    verd.className = 'hero-verdict verdict-amber';
+  } else if(pct>=50){
+    verd.textContent = '🟠 In progress — continue checking';
+    verd.className = 'hero-verdict verdict-amber';
+  } else {
+    verd.textContent = '🔴 Do not accept delivery yet';
+    verd.className = 'hero-verdict verdict-red';
+  }
+
+  // Section breakdown
+  const ms = document.getElementById('m-sections');
+  ms.innerHTML = '';
+  for(const s of SECTIONS){
+    const {total:t,checked:c} = sectionScore(s.id);
+    if(t===0) continue;
+    const p = Math.round(c/t*100);
+    const row = document.createElement('div');
+    row.className = 'ms-row';
+    row.innerHTML = `
+      <div class="ms-name">${s.emoji} ${s.title.replace(/^[A-Z0-9]+ — /,'')}</div>
+      <div class="ms-bar-wrap"><div class="ms-bar" style="width:${p}%;background:${p>=80?'#22C55E':p>=50?'#F59E0B':'#EF4444'}"></div></div>
+      <div class="ms-count">${c}/${t}</div>`;
+    ms.appendChild(row);
+  }
+
+  // Pending items
+  const all = scoredItems();
+  const pending = all.filter(it=>!state.checked[it.id]);
+  const pw = document.getElementById('m-pending-wrap');
+  const pd = document.getElementById('m-pending');
+  const pt = document.getElementById('m-pending-title');
+  pd.innerHTML = '';
+  if(pending.length===0){
+    pw.innerHTML = '<div class="modal-all-done">🎉 Every item is checked. You\'re good to go!</div>';
+  } else {
+    pw.innerHTML = '';
+    pw.appendChild(pt);
+    pw.appendChild(pd);
+    pt.textContent = pending.length+' Unchecked Item'+(pending.length>1?'s':'');
+    for(const it of pending){
+      const d = document.createElement('div');
+      d.className = 'p-item';
+      d.innerHTML = `<span class="p-num">${it.id||''}</span><span>${it.text}</span>`;
+      pd.appendChild(d);
+    }
+  }
+
+  document.getElementById('modal').classList.add('open');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PRINT REPORT
+// ═══════════════════════════════════════════════════════════════════
+function printReport(){
+  const {total,checked,pct} = calcScore();
+  const progColor = pct>=80?'#22C55E':pct>=50?'#F59E0B':'#EF4444';
+  const verdictText = pct===100?'✅ All checks complete — safe to proceed'
+    : pct>=80?'⚠ Almost complete — resolve remaining items'
+    : pct>=50?'⚠ In progress — do not accept delivery yet'
+    : '✖ Incomplete — do not accept delivery';
+
+  const now = new Date();
+  const printDate = now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})
+    +' at '+now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+
+  // Helper to escape HTML
+  const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  let html = '';
+
+  // ── HEADER ─────────────────────────────────────────────────────
+  html += `<div class="pr-header">
+    <div class="pr-header-top">
+      <div>
+        <div class="pr-car">Pre-Delivery Inspection &nbsp;·&nbsp; Mumbai</div>
+        <div class="pr-sub">Pre-Delivery Inspection Checklist &nbsp;|&nbsp; Printed: ${printDate}</div>
+      </div>
+      <div class="pr-score-box">
+        <div class="pr-score-big">${pct}%</div>
+        <div class="pr-score-lbl">${checked} / ${total} checked</div>
+      </div>
+    </div>
+    <div class="pr-score-verdict">${verdictText}</div>
+    <div class="pr-progress-track">
+      <div class="pr-progress-fill" style="width:${pct}%;background:${progColor}"></div>
+    </div>
+  </div>`;
+
+  // ── SECTION SCORE SUMMARY TABLE ────────────────────────────────
+  html += `<div class="pr-summary-block">
+    <div class="pr-summary-title">Section Breakdown</div>`;
+  for(const s of SECTIONS){
+    const {total:t,checked:c} = sectionScore(s.id);
+    if(t===0) continue;
+    const p = Math.round(c/t*100);
+    const bc = p>=80?'#22C55E':p>=50?'#F59E0B':'#EF4444';
+    html += `<div class="pr-sum-row">
+      <div class="pr-sum-name">${s.emoji} ${s.title}</div>
+      <div class="pr-sum-bar-wrap"><div class="pr-sum-bar" style="width:${p}%;background:${bc}"></div></div>
+      <div class="pr-sum-count">${c}/${t}</div>
+    </div>`;
+  }
+  html += `</div>`;
+
+  // ── INSPECTION DETAILS ─────────────────────────────────────────
+  const detailsSect = SECTIONS.find(s=>s.id==='details');
+  if(detailsSect){
+    html += `<div class="pr-info-block">
+      <div class="pr-info-title">Inspection Details</div>
+      <div class="pr-info-grid">`;
+    for(const it of detailsSect.items){
+      const val = state.written[it.id]||'';
+      html += `<div class="pr-info-field">
+        <div class="pr-info-lbl">${esc(it.text)}</div>
+        <div class="pr-info-val${val?'':' empty'}">${val?esc(val):'—'}</div>
+      </div>`;
+    }
+    html += `</div></div>`;
+  }
+
+  // ── ALL SECTIONS ───────────────────────────────────────────────
+  for(const s of SECTIONS){
+    if(s.id==='details') continue; // already printed above
+    const {total:t,checked:c} = sectionScore(s.id);
+    const scoreLabel = t>0?`${c}/${t}`:'';
+    const bgColor = s.color;
+
+    // Issues section handled separately at end
+    if(s.id==='sI') continue;
+
+    html += `<div class="pr-section">
+      <div class="pr-section-hdr" style="background:${bgColor}">
+        <div class="pr-section-title">${s.emoji} ${s.title}</div>
+        ${scoreLabel?`<div class="pr-section-score">${scoreLabel}</div>`:''}
+      </div>`;
+
+    for(const it of s.items){
+      if(it.type==='subsect'){
+        html += `<div class="pr-subsect">${esc(it.text)}</div>`;
+        continue;
+      }
+      if(it.type==='note'){
+        html += `<div class="pr-note">${esc(it.text)}</div>`;
+        continue;
+      }
+      if(it.type==='info') continue; // skip non-scored info in section pages
+
+      const isChecked = !!state.checked[it.id];
+      const writtenVal = state.written[it.id]||'';
+
+      html += `<div class="pr-item">
+        <div class="pr-cb ${isChecked?'ticked':'unticked'}">${isChecked?'✓':''}</div>
+        <div class="pr-item-right">
+          ${it.id?`<div class="pr-item-num">${esc(it.id)}</div>`:''}
+          <div class="pr-item-text${isChecked?' done':''}">${esc(it.text)}</div>`;
+
+      if(it.type==='write'){
+        if(writtenVal){
+          html += `<div class="pr-write-val">✎ ${esc(writtenVal)}</div>`;
+        } else {
+          html += `<div class="pr-write-blank">${esc(it.wlbl||'Not filled')}</div>`;
+        }
+      }
+
+      html += `</div></div>`;
+    }
+
+    html += `</div>`;
+  }
+
+  // ── ISSUES SECTION ─────────────────────────────────────────────
+  const issuesSect = SECTIONS.find(s=>s.id==='sI');
+  if(issuesSect){
+    html += `<div class="pr-issues-block">
+      <div class="pr-section-hdr" style="background:${issuesSect.color}">
+        <div class="pr-section-title">${issuesSect.emoji} ${issuesSect.title}</div>
+      </div>`;
+    for(const it of issuesSect.items){
+      if(it.type!=='info') continue;
+      const val = state.written[it.id]||'';
+      html += `<div class="pr-issue-field">
+        <div class="pr-issue-lbl">${esc(it.text)}</div>
+        <div class="pr-issue-val${val?'':' empty'}">${val?esc(val):'—'}</div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  // ── SIGNATURE BLOCK ────────────────────────────────────────────
+  html += `<div class="pr-sig">
+    <div class="pr-sig-field"><div class="pr-sig-lbl">Inspector Name</div><div class="pr-sig-line"></div></div>
+    <div class="pr-sig-field"><div class="pr-sig-lbl">Inspector Signature</div><div class="pr-sig-line"></div></div>
+    <div class="pr-sig-field"><div class="pr-sig-lbl">Date</div><div class="pr-sig-line"></div></div>
+    <div class="pr-sig-field"><div class="pr-sig-lbl">Sales Advisor Signature</div><div class="pr-sig-line"></div></div>
+  </div>`;
+
+  // ── FOOTER ─────────────────────────────────────────────────────
+  html += `<div class="pr-footer">
+    DO NOT HAND OVER PAYMENT OR SIGN REGISTRATION UNTIL ALL ISSUES ARE RESOLVED &nbsp;·&nbsp;
+    PDI Checklist — Mahindra XUV 3XO AX5 Petrol AT
+  </div>`;
+
+  // Inject into print-doc and print
+  document.getElementById('print-doc').innerHTML = html;
+  setTimeout(()=>{ window.print(); }, 150);
+}
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('open');
+}
+
+// close modal on background click
+const _modal = document.getElementById('modal');
+if(_modal) _modal.addEventListener('click', e=>{
+  if(e.target===_modal) closeModal();
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// RESET
+// ═══════════════════════════════════════════════════════════════════
+function resetAll(){
+  if(!confirm('Reset ALL checks and written values? This cannot be undone.')) return;
+  state = {checked:{},written:{}};
+  saveState();
+  buildUI();
+  updateScore();
+}
+
+const HELP={"0.01":{"title":"Variant & Colour Match","where":"Your booking confirmation / invoice, plus the tailgate badge and paint colour on the car.","how":"Read your booking: variant AX5 PM AT, fuel Petrol, colour Stealth Black. Visually confirm the colour. Check the tailgate badge. Then open the invoice and verify: variant name, fuel type, transmission (AT), colour, VIN, and price all match.","good":"Invoice and car match on every field.","bad":"Wrong colour, wrong variant, or manual gearbox instead of automatic. DO NOT accept. Ask for the correct car.","img":""},"0.02":{"title":"Open Recalls / Service Campaigns","where":"Ask at the dealer service desk to check your chassis number in the Mahindra DMS system.","how":"1. Give chassis number T2F82490 to service advisor. Ask them to check open campaigns - ask for this in writing. 2. Check yourself: withyouhamesha.com Service Action page, enter last 8 digits. 3. SIAM portal: siam.in/siam-voluntary-recall.aspx - filter Mahindra your model year. 4. Also vahan.parivahan.gov.in/vehiclerecall.","good":"No open campaigns found, or any campaign already completed before delivery.","bad":"An open, not-yet-completed recall. Insist dealer completes it before delivery. Get written confirmation.","img":""},"0.03":{"title":"Inspect in Bright Daylight Only","where":"Outside the showroom, in open sunlight. Not inside under tube lights.","how":"Schedule delivery for 10AM-2PM on a clear day. Ask dealer to bring the car outside. If they refuse, insist - you are within your rights. Artificial yellow light hides scratches, colour mismatches, and paint ripples.","good":"Full daylight, car fully outdoors, no shadows.","bad":"Dim showroom or evening inspection. Politely postpone if conditions are not right.","img":""},"0.04":{"title":"Car Must NOT Be Polished Before PDI","where":"Tell the dealer before they prepare the car.","how":"Say clearly: please wash the car but do NOT wax, polish, or apply any coating before I inspect it. Polish fills micro-scratches and hides repainted areas. If you suspect heavy polish: run your thumb firmly along a door edge - wax smears off when rubbed hard; a paint repair ridge does not.","good":"Car is clean (washed), no heavy gloss or waxy feel to the touch.","bad":"Car is very heavily glossy with a thick waxy coating. Inspect extra carefully at all panel edges and rubber seals.","img":""},"0.05":{"title":"All Tyres Same Brand & Size","where":"Sidewall of each of the four fitted tyres.","how":"Read the brand name on the sidewall of each tyre. Then look for the size string 205/65 R16. Check all four. Factory fitment for AX5 from Nashik plant is Goodyear Assurance Triplemax 2.","good":"All four show Goodyear Assurance Triplemax 2, size 205/65 R16.","bad":"One tyre is a different brand or size - it was replaced after damage. Ask why and request a matching replacement.","img":"<svg viewBox=\"0 0 320 155\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:320px;border-radius:8px\"><rect width=\"320\" height=\"155\" rx=\"8\" fill=\"#111\"/><text x=\"14\" y=\"18\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">HOW TO READ TYRE DATE CODE</text><text x=\"14\" y=\"34\" fill=\"#888\" font-size=\"9\" font-family=\"monospace\">DOT  WC4T  TJMT  2524</text><rect x=\"178\" y=\"22\" width=\"58\" height=\"18\" rx=\"3\" fill=\"none\" stroke=\"#22C55E\" stroke-width=\"1.5\"/><text x=\"182\" y=\"35\" fill=\"#22C55E\" font-size=\"10\" font-family=\"monospace\" font-weight=\"bold\">2524</text><line x1=\"207\" y1=\"41\" x2=\"207\" y2=\"56\" stroke=\"#22C55E\" stroke-width=\"1.5\"/><rect x=\"132\" y=\"56\" width=\"178\" height=\"52\" rx=\"5\" fill=\"#14532d\"/><text x=\"142\" y=\"70\" fill=\"#4ade80\" font-size=\"9\" font-weight=\"bold\">Last 4 digits after DOT = MANUFACTURE DATE</text><text x=\"142\" y=\"83\" fill=\"#86efac\" font-size=\"9\">First 2 digits = WEEK  (25 = 25th week)</text><text x=\"142\" y=\"96\" fill=\"#86efac\" font-size=\"9\">Last  2 digits = YEAR  (24 = year 2024)</text><text x=\"14\" y=\"70\" fill=\"#f59e0b\" font-size=\"9\" font-weight=\"bold\">Under 6 months = Fresh ok</text><text x=\"14\" y=\"83\" fill=\"#f87171\" font-size=\"9\">6-8 months = Borderline</text><text x=\"14\" y=\"96\" fill=\"#ef4444\" font-size=\"9\" font-weight=\"bold\">Over 8 months = Ask to replace</text><text x=\"14\" y=\"112\" fill=\"#475569\" font-size=\"8\">Goodyear Assurance Triplemax 2  |  205/65 R16  |  ~32 PSI</text><text x=\"14\" y=\"124\" fill=\"#475569\" font-size=\"8\">Code may be on INNER sidewall only - check both sides</text></svg>"},"0.06":{"title":"Spare Tyre Under Boot Floor","where":"Under the boot floor. Open the tailgate, lift the carpet/board.","how":"Open the boot. Lift the floor carpet or board panel - it has a handle or pull-tab. The spare tyre sits in a well underneath. It is a space-saver (mini spare) on the XUV 3XO. Press it firmly - should feel solid, not flat. Also read its DOT date code.","good":"Spare is present, correctly inflated, and has a reasonably fresh date.","bad":"Missing spare, flat spare, or very old date (over 3 years). Ask dealer to replace or inflate.","img":""},"0.07":{"title":"Jack & Tool Kit Present","where":"In or around the spare wheel well under the boot floor.","how":"After finding the spare, look for: a scissor jack (small X-shaped metal device), a long metal wheel spanner (L-shaped bar), and a small tool pouch or bag. If the car has wheel locks, confirm the wheel key is also present.","good":"Jack + wheel spanner + tool pouch all present.","bad":"Any piece missing. Ask dealer to supply the complete kit before delivery.","img":""},"A.01":{"title":"Walk Around for Dents & Scratches","where":"Outside the car - all four sides plus roof, bonnet, and tailgate.","how":"Walk a complete slow circle around the car twice. First pass from 2 metres - look at overall panel shape. Second pass from 1 metre - look for specific scratches and dents. Check bonnet, all four doors, front and rear bumpers, tailgate, and roof separately. Use your phone torch at a low angle in shadowy areas. Photograph every defect.","good":"Smooth, even panels with no dents, scratches, or visible damage.","bad":"Any dent, scratch, or scuff - even minor. On a new car, every defect is grounds to request repair before taking delivery.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/6633809fee4f2.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\"><svg viewBox=\"0 0 290 115\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:290px;border-radius:8px\"><rect width=\"290\" height=\"115\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">PANEL GAP CHECK - LEFT vs RIGHT</text><text x=\"14\" y=\"32\" fill=\"#4ade80\" font-size=\"9\" font-weight=\"bold\">GOOD - same gap both sides</text><rect x=\"14\" y=\"38\" width=\"60\" height=\"34\" rx=\"3\" fill=\"#1f5fa6\"/><rect x=\"82\" y=\"38\" width=\"60\" height=\"34\" rx=\"3\" fill=\"#1f5fa6\"/><text x=\"77\" y=\"58\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"9\">||</text><text x=\"155\" y=\"32\" fill=\"#f87171\" font-size=\"9\" font-weight=\"bold\">BAD - uneven / one proud</text><rect x=\"155\" y=\"38\" width=\"54\" height=\"34\" rx=\"3\" fill=\"#7f1d1d\"/><rect x=\"218\" y=\"34\" width=\"58\" height=\"40\" rx=\"3\" fill=\"#7f1d1d\"/><text x=\"220\" y=\"82\" fill=\"#f87171\" font-size=\"7\">right panel sits higher</text><text x=\"14\" y=\"88\" fill=\"#64748b\" font-size=\"8\">Crouch at each corner. Compare same gap L vs R - should mirror.</text><text x=\"14\" y=\"100\" fill=\"#64748b\" font-size=\"8\">Check: bonnet-fender, door-door, tailgate-quarter panel.</text><text x=\"14\" y=\"112\" fill=\"#f59e0b\" font-size=\"8\">A panel sitting proud or too deep = refit after damage. Flag it.</text></svg>"},"A.02":{"title":"Dents, Dings & Ripples - Panel Sighting","where":"Every body panel viewed from a low angle in sunlight.","how":"Crouch so your eye is at panel level. Look along the surface toward a straight reference line (building edge, pole, or horizon). A flat panel shows a crisp undistorted reflection. Also gently run the back of your hand (more sensitive than palm) along each panel feeling for bumps or hollows.","good":"Glass-smooth reflection with no waves or ripples. Consistent surface feel across all panels.","bad":"A blurry, wavy reflection on one panel that differs from adjacent ones = that panel was resprayed or filled after a dent.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/6633809fee4f2.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"A.03":{"title":"Repainted Panel Detection","where":"Any body panel - check each one individually in sunlight.","how":"Compare paint texture between adjacent panels. Repainted panels often show different texture (finer or coarser), different sheen, or a slightly different shade when viewed at an angle. Look along each panel from a raking angle. Check especially around wheel arches, lower doors, and the tailgate.","good":"Consistent paint texture and shade across all panels.","bad":"One panel has clearly different texture or a slightly different colour tone vs neighbours = it was resprayed.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380a98eb8f.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\"><svg viewBox=\"0 0 290 120\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:290px;border-radius:8px\"><rect width=\"290\" height=\"120\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">PAINT OVERSPRAY CHECK - DOOR RUBBER</text><rect x=\"10\" y=\"24\" width=\"126\" height=\"66\" rx=\"5\" fill=\"#1e2d40\"/><text x=\"73\" y=\"40\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"9\" font-weight=\"bold\">GOOD - clean rubber</text><rect x=\"26\" y=\"48\" width=\"9\" height=\"34\" rx=\"2\" fill=\"#1f5fa6\"/><rect x=\"26\" y=\"48\" width=\"50\" height=\"8\" rx=\"2\" fill=\"#1a2744\"/><text x=\"73\" y=\"98\" text-anchor=\"middle\" fill=\"#86efac\" font-size=\"8\">No paint on black rubber</text><rect x=\"154\" y=\"24\" width=\"126\" height=\"66\" rx=\"5\" fill=\"#2d1414\"/><text x=\"217\" y=\"40\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"9\" font-weight=\"bold\">BAD - overspray / ridge</text><rect x=\"170\" y=\"48\" width=\"9\" height=\"34\" rx=\"2\" fill=\"#7f1d1d\"/><rect x=\"170\" y=\"48\" width=\"50\" height=\"8\" rx=\"2\" fill=\"#1a0a0a\"/><circle cx=\"192\" cy=\"64\" r=\"3\" fill=\"#dc2626\"/><circle cx=\"202\" cy=\"70\" r=\"2.5\" fill=\"#dc2626\"/><circle cx=\"186\" cy=\"72\" r=\"2\" fill=\"#dc2626\"/><text x=\"217\" y=\"98\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"8\">Paint dots = panel resprayed</text><text x=\"14\" y=\"112\" fill=\"#475569\" font-size=\"7\">Open every door. Rub marks with thumb - wax wipes off, paint ridge stays.</text></svg>"},"A.04":{"title":"Paint Overspray on Door Rubber","where":"The black rubber weatherstripping seals around the inside edge of every door opening.","how":"Open each of the four doors. Look closely at the rubber seal around the door frame for: tiny dots of paint mist (overspray), a raised ridge where masking tape was placed, or any paint colour on the rubber. Rub a suspicious white mark firmly with your thumb - wax smears off; a paint ridge or overspray remains.","good":"Clean rubber with zero paint contamination.","bad":"Any paint specks on the rubber, or a raised tape-line ridge = the panel was resprayed. Strong sign of prior bodywork.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380a98eb8f.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\"><svg viewBox=\"0 0 290 120\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:290px;border-radius:8px\"><rect width=\"290\" height=\"120\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">PAINT OVERSPRAY CHECK - DOOR RUBBER</text><rect x=\"10\" y=\"24\" width=\"126\" height=\"66\" rx=\"5\" fill=\"#1e2d40\"/><text x=\"73\" y=\"40\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"9\" font-weight=\"bold\">GOOD - clean rubber</text><rect x=\"26\" y=\"48\" width=\"9\" height=\"34\" rx=\"2\" fill=\"#1f5fa6\"/><rect x=\"26\" y=\"48\" width=\"50\" height=\"8\" rx=\"2\" fill=\"#1a2744\"/><text x=\"73\" y=\"98\" text-anchor=\"middle\" fill=\"#86efac\" font-size=\"8\">No paint on black rubber</text><rect x=\"154\" y=\"24\" width=\"126\" height=\"66\" rx=\"5\" fill=\"#2d1414\"/><text x=\"217\" y=\"40\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"9\" font-weight=\"bold\">BAD - overspray / ridge</text><rect x=\"170\" y=\"48\" width=\"9\" height=\"34\" rx=\"2\" fill=\"#7f1d1d\"/><rect x=\"170\" y=\"48\" width=\"50\" height=\"8\" rx=\"2\" fill=\"#1a0a0a\"/><circle cx=\"192\" cy=\"64\" r=\"3\" fill=\"#dc2626\"/><circle cx=\"202\" cy=\"70\" r=\"2.5\" fill=\"#dc2626\"/><circle cx=\"186\" cy=\"72\" r=\"2\" fill=\"#dc2626\"/><text x=\"217\" y=\"98\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"8\">Paint dots = panel resprayed</text><text x=\"14\" y=\"112\" fill=\"#475569\" font-size=\"7\">Open every door. Rub marks with thumb - wax wipes off, paint ridge stays.</text></svg>"},"A.05":{"title":"Panel Gaps - Uniform All Around","where":"The visible gaps between: bonnet and front wings, doors to each other, tailgate and rear quarters.","how":"Crouch and look at each gap. Walk to the other side and look at the equivalent gap. Left and right should be mirror images. Look specifically: bonnet-to-fender gap left vs right, driver door to B-pillar vs passenger side, tailgate to quarter panel gap left vs right.","good":"Even, consistent gaps on both sides. All gaps approximately equal in width.","bad":"One gap clearly wider/narrower than its pair, or one panel sitting proud = accident damage and refit.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/6633809fee4f2.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\"><svg viewBox=\"0 0 290 115\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:290px;border-radius:8px\"><rect width=\"290\" height=\"115\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">PANEL GAP CHECK - LEFT vs RIGHT</text><text x=\"14\" y=\"32\" fill=\"#4ade80\" font-size=\"9\" font-weight=\"bold\">GOOD - same gap both sides</text><rect x=\"14\" y=\"38\" width=\"60\" height=\"34\" rx=\"3\" fill=\"#1f5fa6\"/><rect x=\"82\" y=\"38\" width=\"60\" height=\"34\" rx=\"3\" fill=\"#1f5fa6\"/><text x=\"77\" y=\"58\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"9\">||</text><text x=\"155\" y=\"32\" fill=\"#f87171\" font-size=\"9\" font-weight=\"bold\">BAD - uneven / one proud</text><rect x=\"155\" y=\"38\" width=\"54\" height=\"34\" rx=\"3\" fill=\"#7f1d1d\"/><rect x=\"218\" y=\"34\" width=\"58\" height=\"40\" rx=\"3\" fill=\"#7f1d1d\"/><text x=\"220\" y=\"82\" fill=\"#f87171\" font-size=\"7\">right panel sits higher</text><text x=\"14\" y=\"88\" fill=\"#64748b\" font-size=\"8\">Crouch at each corner. Compare same gap L vs R - should mirror.</text><text x=\"14\" y=\"100\" fill=\"#64748b\" font-size=\"8\">Check: bonnet-fender, door-door, tailgate-quarter panel.</text><text x=\"14\" y=\"112\" fill=\"#f59e0b\" font-size=\"8\">A panel sitting proud or too deep = refit after damage. Flag it.</text></svg>"},"A.06":{"title":"Pillars, Sills & Hinges with Doors Open","where":"A-pillar (front post), B-pillar (middle post), C-pillar (rear post), sills (step-over ledge), and door hinges - all visible only when doors are open.","how":"Open each door fully. With good light, inspect the pillar, sill ledge, and hinges for scratches, rust spots, paint overspray, or signs of structural repair. Pay particular attention to hinge areas - hinges should be cleanly painted with factory marks visible on bolt heads.","good":"Clean evenly painted surfaces, factory-finish on all hinges, no rust.","bad":"Rust even as small spots on sills, scratches, or paint overspray in these areas = bodywork extended to inner structure.","img":""},"A.07":{"title":"Door Jamb Paint Quality","where":"The painted frame revealed when any door is open - the inner metal of the door opening.","how":"Open each door and compare the paint colour and texture of the door jamb (inside the opening) to the paint on the outside of the door. Also compare the inside of the door edge. All should match in colour and texture.","good":"Same shade and texture inside the jamb as outside. Clean uniform finish.","bad":"A slightly different shade or rough texture inside the jamb = panel was resprayed and inner area was not properly matched.","img":""},"A.08":{"title":"Roof, Sunroof Glass & Rubber Seal","where":"The roof panel, the sunroof glass pane, and the rubber seal surrounding it.","how":"1. View roof from a distance for dents. 2. Look at sunroof glass for any chips or cracks. 3. Run your fingertip carefully all the way around the rubber seal - it should be uniformly bonded with no lifting, tears, or gaps. 4. Close the sunroof and check for visible gaps in the seal.","good":"Clean roof, chip-free glass, fully intact and evenly bonded rubber seal with no lifting edges.","bad":"Roof dents, glass chips, or torn/lifted seal. A damaged seal WILL leak water inside - a known sensitivity on Mahindra sunroofs.","img":""},"A.09":{"title":"Boot Lid Seal & Rust Check","where":"The tailgate lower edge, boot opening lip, and rubber seal around the boot aperture.","how":"Open the tailgate fully. Look at the lower edge of the tailgate and very bottom of the boot opening for any rust spots or paint bubbling. Inspect the rubber seal all the way around for tears or lifting.","good":"Clean painted edges, no rust spots, intact seal.","bad":"Rust at the tailgate bottom edge or boot opening = water is sitting here and corroding. Common in coastal Panvel air. Flag it.","img":""},"A.10":{"title":"Fuel Filler Flap Operation","where":"Left rear of the car - a small flush-mounted flap covering the fuel cap.","how":"Push the flap to open it (push-to-open mechanism on the XUV 3XO). Look inside for any paint overspray or masking-tape residue (bodywork indicator). Remove the fuel cap, confirm it threads properly, and replace it.","good":"Opens and closes cleanly, clean inside, cap seals firmly without cross-threading.","bad":"Overspray or tape residue inside the flap = nearby body repair. Cap that is damaged or does not thread correctly.","img":""},"A.11":{"title":"Shark Fin Antenna","where":"At the rear of the roof - a black upright fin-shaped protrusion.","how":"Look at the antenna from outside. Grip it gently between two fingers and try to wiggle it - should be completely solid and immovable.","good":"Firmly fixed, no scratches, no loose movement.","bad":"Loose at the base, cracked, or scratched. Minor but should be fixed.","img":""},"A.12":{"title":"Windshield - Chips & Cracks","where":"The entire front windscreen glass.","how":"Stand 2-3 metres in front of the car. Scan the whole windscreen slowly from left to right, then top to bottom. Move to different angles - some chips only show from a specific angle. Look for star-pattern chips, linear cracks, and deep scratches.","good":"Perfectly clear flawless glass with no marks.","bad":"Any chip, crack, or deep scratch on a new car. Even a small chip should be replaced - do not inherit pre-existing glass damage.","img":""},"A.13":{"title":"All Windows Same Glass Markings","where":"A small printed logo/code in the bottom corner of each glass pane - look on both sides of the door glass.","how":"Check each window: both front doors, both rear doors, rear windshield, and the sunroof glass. Look for the brand marking (AGS or Saint-Gobain on Indian-market cars). All panes should carry the same brand and similar manufacturing year codes.","good":"Same brand marking across all panes. Consistent.","bad":"One pane with a different brand or significantly different year = that glass was replaced (possibly after breakage). Note it.","img":"<svg viewBox=\"0 0 280 128\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:280px;border-radius:8px\"><rect width=\"280\" height=\"128\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">GLASS MARKING CHECK - ALL WINDOWS</text><rect x=\"20\" y=\"26\" width=\"110\" height=\"72\" rx=\"4\" fill=\"#1e3a5f\" stroke=\"#60a5fa\" stroke-width=\"1\"/><rect x=\"24\" y=\"30\" width=\"40\" height=\"16\" rx=\"2\" fill=\"#1e293b\" stroke=\"#475569\" stroke-width=\"0.5\"/><text x=\"44\" y=\"41\" text-anchor=\"middle\" fill=\"#60a5fa\" font-size=\"7\" font-weight=\"bold\">AGS 2024</text><text x=\"75\" y=\"70\" text-anchor=\"middle\" fill=\"#475569\" font-size=\"9\">Window glass</text><line x1=\"44\" y1=\"47\" x2=\"44\" y2=\"58\" stroke=\"#4ade80\" stroke-width=\"1.5\"/><text x=\"44\" y=\"68\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"8\">Brand mark</text><text x=\"44\" y=\"78\" text-anchor=\"middle\" fill=\"#86efac\" font-size=\"7\">Bottom corner</text><text x=\"75\" y=\"110\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"8\">Same brand all panes</text><rect x=\"150\" y=\"26\" width=\"110\" height=\"72\" rx=\"4\" fill=\"#2d1414\" stroke=\"#f87171\" stroke-width=\"1\"/><rect x=\"154\" y=\"30\" width=\"40\" height=\"16\" rx=\"2\" fill=\"#1e293b\" stroke=\"#475569\" stroke-width=\"0.5\"/><text x=\"174\" y=\"41\" text-anchor=\"middle\" fill=\"#60a5fa\" font-size=\"7\" font-weight=\"bold\">AGS 2024</text><rect x=\"216\" y=\"30\" width=\"40\" height=\"16\" rx=\"2\" fill=\"#1e293b\" stroke=\"#475569\" stroke-width=\"0.5\"/><text x=\"236\" y=\"41\" text-anchor=\"middle\" fill=\"#f59e0b\" font-size=\"7\" font-weight=\"bold\">SG 2022</text><text x=\"205\" y=\"78\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"8\">Different brand!</text><text x=\"205\" y=\"110\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"8\">= replaced glass</text></svg>"},"A.14":{"title":"Bi-LED Projector Headlamps","where":"The front headlamp units on both sides of the bonnet.","how":"1. Look inside the clear outer lens for any condensation, fogging, or moisture. 2. Turn on headlamps (ignition on, stalk to low beam). 3. Confirm both headlamps illuminate at equal brightness. 4. Check outer lens for chips or scratches.","good":"Clear dry lenses with no internal moisture. Both lamps work at equal brightness.","bad":"Internal fog or moisture inside the headlamp unit (seal breach - will worsen). Cracked outer lens. Dead or dimmer lamp.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/6633809fee4f2.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"A.15":{"title":"DRLs - Daytime Running Lights","where":"The C-shaped LED strip along the top of each headlamp unit.","how":"Turn the ignition on. Step outside and look at the front of the car. Both DRL strips should glow evenly and brightly across their full length.","good":"Both strips glow with even bright white light.","bad":"A dark or flickering section in one DRL strip = LED failure. Flag for replacement.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/6633809fee4f2.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"A.16":{"title":"Infinity LED Tail Lamps","where":"The rear lamp clusters on the tailgate.","how":"Ask companion to stand behind car while you: 1. Apply brakes (brake lights). 2. Switch on hazards (all rear segments flash). 3. Use indicator stalk left and right. Inspect all LED segments.","good":"All LED segments bright and working for brake, hazard, and indicator functions.","bad":"Any dark or dimmer patch in the LED arrangement = LED unit fault.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380be1fcf0.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"A.17":{"title":"Indicator Housings - Physical Check","where":"Front turn signal housings and rear indicator sections.","how":"Inspect the plastic housing for cracks. Then use the indicator stalk to test both left and right turn signals and confirm they flash at correct speed (about 60-80 times per minute) at front and rear.","good":"Crack-free housings, correct flashing speed on both sides.","bad":"Cracked housing, fast-flashing indicator (dead bulb), or one side not flashing.","img":""},"A.18":{"title":"All Doors Open & Close Smoothly","where":"All four doors.","how":"Open each door slowly - feel for smooth swing without resistance. Close it with one firm push (not a slam). Listen for a solid single click as the latch catches. A properly aligned door closes with a clear thunk and no rattling.","good":"Each door swings smoothly, closes with one firm push and a solid click, sits flush with the body.","bad":"A door needing a hard slam, making grinding or scraping sounds, or not sitting flush = hinge misalignment or damage.","img":""},"A.19":{"title":"Child Locks on Both Rear Doors","where":"Small lever on the inner rear edge of each rear door - only visible when that door is open.","how":"Open rear driver-side door. On the edge find the child-lock lever (padlock symbol). Slide to locked. Close door. Try opening from inside - must NOT open. Unlock from outside and confirm it opens normally. Repeat for rear passenger door.","good":"Locks correctly from inside with lever engaged. Unlocks and releases normally.","bad":"Lever missing, stiff, or child lock not engaging properly.","img":""},"A.20":{"title":"Bonnet Release Lever & Prop Stay","where":"Interior release lever at lower left of driver footwell. Secondary catch under the front of the bonnet. A prop rod holds it open.","how":"1. Pull interior lever - bonnet pops open slightly. 2. Go to front, find secondary release under bonnet centre front, push or pull it. 3. Lift bonnet fully. 4. Prop rod should either auto-engage or insert into a hole. 5. Give bonnet a gentle push down to confirm it stays propped. 6. Lower bonnet and press both corners firmly to latch.","good":"Interior lever releases it, prop rod holds it securely, bonnet latches fully on closing.","bad":"Interior lever not releasing. Bonnet not staying propped (falls). Bonnet not latching on closing.","img":""},"A.21":{"title":"All Door Handles - Inside & Outside","where":"Each door has an exterior pull handle and an interior pull lever - 4 each = 8 total.","how":"Operate every handle: all 4 exterior and all 4 interior. Each should operate smoothly, feel solid, and release the latch cleanly.","good":"All 8 handles engage, feel solid, and release cleanly.","bad":"Any handle that is loose, wobbly, scratched, or does not release the latch.","img":""},"A.22":{"title":"Boot Lid Opens & Closes Correctly","where":"The tailgate / boot lid.","how":"Use the remote button or button on the tailgate exterior to open. Also test opening from inside the car if there is an interior release. Close it with a firm downward press. Confirm it latches fully - try pulling it up after closing.","good":"Opens via remote and any other method, closes with a solid click and does not lift when pulled.","bad":"Boot not opening from remote, or does not latch closed = latch/striker adjustment needed.","img":""},"A.23":{"title":"FR Tyre - Mfg Date & Brand","where":"Front Right tyre sidewall - the rubber writing near the rim edge.","how":"Find the DOT code moulded into the sidewall. It starts with DOT. The very last 4 digits are the date. First 2 = week of the year, last 2 = year. E.g., 2524 = made in week 25 of year 2024. Note the brand name. The DOT code may be on the inner sidewall only - check both sides.","good":"Goodyear Assurance Triplemax 2, 205/65 R16, date within 6 months of delivery.","bad":"Date older than 8 months, wrong brand, wrong size, or no date visible.","img":"<svg viewBox=\"0 0 320 155\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:320px;border-radius:8px\"><rect width=\"320\" height=\"155\" rx=\"8\" fill=\"#111\"/><text x=\"14\" y=\"18\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">HOW TO READ TYRE DATE CODE</text><text x=\"14\" y=\"34\" fill=\"#888\" font-size=\"9\" font-family=\"monospace\">DOT  WC4T  TJMT  2524</text><rect x=\"178\" y=\"22\" width=\"58\" height=\"18\" rx=\"3\" fill=\"none\" stroke=\"#22C55E\" stroke-width=\"1.5\"/><text x=\"182\" y=\"35\" fill=\"#22C55E\" font-size=\"10\" font-family=\"monospace\" font-weight=\"bold\">2524</text><line x1=\"207\" y1=\"41\" x2=\"207\" y2=\"56\" stroke=\"#22C55E\" stroke-width=\"1.5\"/><rect x=\"132\" y=\"56\" width=\"178\" height=\"52\" rx=\"5\" fill=\"#14532d\"/><text x=\"142\" y=\"70\" fill=\"#4ade80\" font-size=\"9\" font-weight=\"bold\">Last 4 digits after DOT = MANUFACTURE DATE</text><text x=\"142\" y=\"83\" fill=\"#86efac\" font-size=\"9\">First 2 digits = WEEK  (25 = 25th week)</text><text x=\"142\" y=\"96\" fill=\"#86efac\" font-size=\"9\">Last  2 digits = YEAR  (24 = year 2024)</text><text x=\"14\" y=\"70\" fill=\"#f59e0b\" font-size=\"9\" font-weight=\"bold\">Under 6 months = Fresh ok</text><text x=\"14\" y=\"83\" fill=\"#f87171\" font-size=\"9\">6-8 months = Borderline</text><text x=\"14\" y=\"96\" fill=\"#ef4444\" font-size=\"9\" font-weight=\"bold\">Over 8 months = Ask to replace</text><text x=\"14\" y=\"112\" fill=\"#475569\" font-size=\"8\">Goodyear Assurance Triplemax 2  |  205/65 R16  |  ~32 PSI</text><text x=\"14\" y=\"124\" fill=\"#475569\" font-size=\"8\">Code may be on INNER sidewall only - check both sides</text></svg>"},"A.24":{"title":"FL Tyre - Mfg Date & Brand","where":"Front Left tyre sidewall.","how":"Same process as FR: find DOT code, read last 4 digits for week/year. Compare date and brand to the FR tyre.","good":"Same brand, same size, similar date (within a few weeks of FR tyre).","bad":"Different date by several months, or different brand = this tyre was separately replaced.","img":"<svg viewBox=\"0 0 320 155\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:320px;border-radius:8px\"><rect width=\"320\" height=\"155\" rx=\"8\" fill=\"#111\"/><text x=\"14\" y=\"18\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">HOW TO READ TYRE DATE CODE</text><text x=\"14\" y=\"34\" fill=\"#888\" font-size=\"9\" font-family=\"monospace\">DOT  WC4T  TJMT  2524</text><rect x=\"178\" y=\"22\" width=\"58\" height=\"18\" rx=\"3\" fill=\"none\" stroke=\"#22C55E\" stroke-width=\"1.5\"/><text x=\"182\" y=\"35\" fill=\"#22C55E\" font-size=\"10\" font-family=\"monospace\" font-weight=\"bold\">2524</text><line x1=\"207\" y1=\"41\" x2=\"207\" y2=\"56\" stroke=\"#22C55E\" stroke-width=\"1.5\"/><rect x=\"132\" y=\"56\" width=\"178\" height=\"52\" rx=\"5\" fill=\"#14532d\"/><text x=\"142\" y=\"70\" fill=\"#4ade80\" font-size=\"9\" font-weight=\"bold\">Last 4 digits after DOT = MANUFACTURE DATE</text><text x=\"142\" y=\"83\" fill=\"#86efac\" font-size=\"9\">First 2 digits = WEEK  (25 = 25th week)</text><text x=\"142\" y=\"96\" fill=\"#86efac\" font-size=\"9\">Last  2 digits = YEAR  (24 = year 2024)</text><text x=\"14\" y=\"70\" fill=\"#f59e0b\" font-size=\"9\" font-weight=\"bold\">Under 6 months = Fresh ok</text><text x=\"14\" y=\"83\" fill=\"#f87171\" font-size=\"9\">6-8 months = Borderline</text><text x=\"14\" y=\"96\" fill=\"#ef4444\" font-size=\"9\" font-weight=\"bold\">Over 8 months = Ask to replace</text><text x=\"14\" y=\"112\" fill=\"#475569\" font-size=\"8\">Goodyear Assurance Triplemax 2  |  205/65 R16  |  ~32 PSI</text><text x=\"14\" y=\"124\" fill=\"#475569\" font-size=\"8\">Code may be on INNER sidewall only - check both sides</text></svg>"},"A.25":{"title":"RR Tyre - Mfg Date & Brand","where":"Rear Right tyre sidewall.","how":"Find DOT code on sidewall. Read last 4 digits.","good":"Same brand, same size, consistent date with the other tyres.","bad":"Significantly older than front tyres or different brand = replaced separately.","img":"<svg viewBox=\"0 0 320 155\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:320px;border-radius:8px\"><rect width=\"320\" height=\"155\" rx=\"8\" fill=\"#111\"/><text x=\"14\" y=\"18\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">HOW TO READ TYRE DATE CODE</text><text x=\"14\" y=\"34\" fill=\"#888\" font-size=\"9\" font-family=\"monospace\">DOT  WC4T  TJMT  2524</text><rect x=\"178\" y=\"22\" width=\"58\" height=\"18\" rx=\"3\" fill=\"none\" stroke=\"#22C55E\" stroke-width=\"1.5\"/><text x=\"182\" y=\"35\" fill=\"#22C55E\" font-size=\"10\" font-family=\"monospace\" font-weight=\"bold\">2524</text><line x1=\"207\" y1=\"41\" x2=\"207\" y2=\"56\" stroke=\"#22C55E\" stroke-width=\"1.5\"/><rect x=\"132\" y=\"56\" width=\"178\" height=\"52\" rx=\"5\" fill=\"#14532d\"/><text x=\"142\" y=\"70\" fill=\"#4ade80\" font-size=\"9\" font-weight=\"bold\">Last 4 digits after DOT = MANUFACTURE DATE</text><text x=\"142\" y=\"83\" fill=\"#86efac\" font-size=\"9\">First 2 digits = WEEK  (25 = 25th week)</text><text x=\"142\" y=\"96\" fill=\"#86efac\" font-size=\"9\">Last  2 digits = YEAR  (24 = year 2024)</text><text x=\"14\" y=\"70\" fill=\"#f59e0b\" font-size=\"9\" font-weight=\"bold\">Under 6 months = Fresh ok</text><text x=\"14\" y=\"83\" fill=\"#f87171\" font-size=\"9\">6-8 months = Borderline</text><text x=\"14\" y=\"96\" fill=\"#ef4444\" font-size=\"9\" font-weight=\"bold\">Over 8 months = Ask to replace</text><text x=\"14\" y=\"112\" fill=\"#475569\" font-size=\"8\">Goodyear Assurance Triplemax 2  |  205/65 R16  |  ~32 PSI</text><text x=\"14\" y=\"124\" fill=\"#475569\" font-size=\"8\">Code may be on INNER sidewall only - check both sides</text></svg>"},"A.26":{"title":"RL Tyre - Mfg Date & Brand","where":"Rear Left tyre sidewall.","how":"Find DOT code. Read last 4 digits for week/year.","good":"Consistent date and brand with the other three tyres.","bad":"Mismatched. If one tyre is significantly older, it was likely replaced after damage.","img":"<svg viewBox=\"0 0 320 155\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:320px;border-radius:8px\"><rect width=\"320\" height=\"155\" rx=\"8\" fill=\"#111\"/><text x=\"14\" y=\"18\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">HOW TO READ TYRE DATE CODE</text><text x=\"14\" y=\"34\" fill=\"#888\" font-size=\"9\" font-family=\"monospace\">DOT  WC4T  TJMT  2524</text><rect x=\"178\" y=\"22\" width=\"58\" height=\"18\" rx=\"3\" fill=\"none\" stroke=\"#22C55E\" stroke-width=\"1.5\"/><text x=\"182\" y=\"35\" fill=\"#22C55E\" font-size=\"10\" font-family=\"monospace\" font-weight=\"bold\">2524</text><line x1=\"207\" y1=\"41\" x2=\"207\" y2=\"56\" stroke=\"#22C55E\" stroke-width=\"1.5\"/><rect x=\"132\" y=\"56\" width=\"178\" height=\"52\" rx=\"5\" fill=\"#14532d\"/><text x=\"142\" y=\"70\" fill=\"#4ade80\" font-size=\"9\" font-weight=\"bold\">Last 4 digits after DOT = MANUFACTURE DATE</text><text x=\"142\" y=\"83\" fill=\"#86efac\" font-size=\"9\">First 2 digits = WEEK  (25 = 25th week)</text><text x=\"142\" y=\"96\" fill=\"#86efac\" font-size=\"9\">Last  2 digits = YEAR  (24 = year 2024)</text><text x=\"14\" y=\"70\" fill=\"#f59e0b\" font-size=\"9\" font-weight=\"bold\">Under 6 months = Fresh ok</text><text x=\"14\" y=\"83\" fill=\"#f87171\" font-size=\"9\">6-8 months = Borderline</text><text x=\"14\" y=\"96\" fill=\"#ef4444\" font-size=\"9\" font-weight=\"bold\">Over 8 months = Ask to replace</text><text x=\"14\" y=\"112\" fill=\"#475569\" font-size=\"8\">Goodyear Assurance Triplemax 2  |  205/65 R16  |  ~32 PSI</text><text x=\"14\" y=\"124\" fill=\"#475569\" font-size=\"8\">Code may be on INNER sidewall only - check both sides</text></svg>"},"A.27":{"title":"Spare Tyre - Brand, Date & Pressure","where":"Under the boot floor in the spare wheel well.","how":"Read brand name and DOT date code on the spare sidewall. Press the tyre firmly with both hands - should feel firm, not soft. The spare is a space-saver (narrow mini spare). Healthy spare pressure is typically around 60 PSI (higher than regular tyres - normal for mini spares).","good":"Firmly inflated, brand name present, reasonably fresh date.","bad":"Soft or flat spare (useless in an emergency), very old date over 3 years. Ask dealer to inflate or replace.","img":""},"A.28":{"title":"R16 Alloy Wheels - Kerb Damage Check","where":"The outer rim edge of all four alloy wheels.","how":"Crouch at each wheel in turn. Look along the entire rim edge for silver scrape marks, gouges, chipped paint, or missing sections of diamond-cut finish. Also check the inner rim edge by looking through the spokes.","good":"Clean unscratched diamond-cut finish all the way around each rim.","bad":"Kerb scuffs, gouges, or missing finish = the car was moved carelessly during transit or stockyard. Should be repaired (alloy refinish) before delivery.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380b444bd8.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"A.29":{"title":"Tyre Sidewalls - Bulges, Cuts & Tread","where":"The sidewalls (rubber between rim and tread) of all four tyres.","how":"Slowly look around the full sidewall of each tyre for: outward bulges (a bubble sticking out), cuts or slashes in the rubber, or any uneven deformation. Also look at the tread from front - should be full depth and even across the width.","good":"Perfectly smooth sidewalls, full even tread with no flat spots.","bad":"A bulge = internal tyre damage - dangerous, must be replaced. A cut = tyre integrity compromised. Any flat spotting = tyre sat in one position too long.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380b444bd8.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"A.30":{"title":"Correct Tyre Pressure - Door Jamb Sticker","where":"The pressure sticker is on the inside of the driver-side door jamb.","how":"Open the driver door and find the sticker near the door latch area. Read the recommended pressures. XUV 3XO standard: 32 PSI front and rear (approximately 2.2 bar). Cars from stockyard are often over-inflated. Ask the dealer to set all four tyres to the correct pressure using a calibrated gauge before you drive away.","good":"All four tyres at approximately 32 PSI as per the door jamb sticker.","bad":"Significantly over or under-inflated. Do not drive until correctly set.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380b444bd8.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"B.01":{"title":"Front Underbody - Rust Check","where":"Under the front of the car - crouch at the front bumper and look underneath.","how":"Get down low (crouch or kneel). Turn phone torch on facing upward, sweeping across the front underbody. Look at the metal floor pan and front crossmembers for orange-brown rust, dents, or scraped metal.","good":"Dark factory-coated metal. Light dust or road film from transit is normal.","bad":"Orange/brown rust patches (especially concerning near Panvel coastal salt air). Dents in the floor pan. Freshly painted areas that look different to surrounding metal.","img":"<svg viewBox=\"0 0 290 145\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:290px;border-radius:8px\"><rect width=\"290\" height=\"145\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">UNDERBODY CHECK - HOW TO LOOK</text><rect x=\"60\" y=\"40\" width=\"170\" height=\"50\" rx=\"12\" fill=\"#1e293b\" stroke=\"#334155\" stroke-width=\"1.5\"/><ellipse cx=\"95\" cy=\"95\" rx=\"16\" ry=\"16\" fill=\"#1f1f1f\" stroke=\"#475569\" stroke-width=\"2\"/><ellipse cx=\"95\" cy=\"95\" rx=\"9\" ry=\"9\" fill=\"#374151\"/><ellipse cx=\"195\" cy=\"95\" rx=\"16\" ry=\"16\" fill=\"#1f1f1f\" stroke=\"#475569\" stroke-width=\"2\"/><ellipse cx=\"195\" cy=\"95\" rx=\"9\" ry=\"9\" fill=\"#374151\"/><text x=\"145\" y=\"70\" text-anchor=\"middle\" fill=\"#60a5fa\" font-size=\"8\">Car underside</text><line x1=\"26\" y1=\"90\" x2=\"58\" y2=\"75\" stroke=\"#f59e0b\" stroke-width=\"1.5\" stroke-dasharray=\"3,2\"/><text x=\"6\" y=\"88\" fill=\"#f59e0b\" font-size=\"8\" font-weight=\"bold\">FRONT</text><text x=\"4\" y=\"100\" fill=\"#f59e0b\" font-size=\"7\">Crouch here</text><line x1=\"264\" y1=\"90\" x2=\"232\" y2=\"75\" stroke=\"#f59e0b\" stroke-width=\"1.5\" stroke-dasharray=\"3,2\"/><text x=\"252\" y=\"88\" fill=\"#f59e0b\" font-size=\"8\" font-weight=\"bold\">REAR</text><text x=\"252\" y=\"100\" fill=\"#f59e0b\" font-size=\"7\">Crouch here</text><text x=\"14\" y=\"120\" fill=\"#4ade80\" font-size=\"8\">NORMAL: Dark coated metal, light dust from transit</text><text x=\"14\" y=\"132\" fill=\"#f87171\" font-size=\"8\">FLAG: Orange/brown rust patches, bent beams, fresh paint on frame</text><text x=\"14\" y=\"144\" fill=\"#475569\" font-size=\"7\">Use phone torch facing upward. Panvel coastal air = check carefully.</text></svg>"},"B.02":{"title":"Rear Underbody - Rust Check","where":"Under the rear of the car.","how":"Crouch at the rear and use your phone torch the same way. Look at the rear floor pan, torsion beam suspension area, and around both rear wheel arches.","good":"Clean coated metal.","bad":"Rust spots near rear wheel arches or rear axle area. Check the wheel arch edges where mud and salt water accumulate.","img":"<svg viewBox=\"0 0 290 145\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:290px;border-radius:8px\"><rect width=\"290\" height=\"145\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">UNDERBODY CHECK - HOW TO LOOK</text><rect x=\"60\" y=\"40\" width=\"170\" height=\"50\" rx=\"12\" fill=\"#1e293b\" stroke=\"#334155\" stroke-width=\"1.5\"/><ellipse cx=\"95\" cy=\"95\" rx=\"16\" ry=\"16\" fill=\"#1f1f1f\" stroke=\"#475569\" stroke-width=\"2\"/><ellipse cx=\"95\" cy=\"95\" rx=\"9\" ry=\"9\" fill=\"#374151\"/><ellipse cx=\"195\" cy=\"95\" rx=\"16\" ry=\"16\" fill=\"#1f1f1f\" stroke=\"#475569\" stroke-width=\"2\"/><ellipse cx=\"195\" cy=\"95\" rx=\"9\" ry=\"9\" fill=\"#374151\"/><text x=\"145\" y=\"70\" text-anchor=\"middle\" fill=\"#60a5fa\" font-size=\"8\">Car underside</text><line x1=\"26\" y1=\"90\" x2=\"58\" y2=\"75\" stroke=\"#f59e0b\" stroke-width=\"1.5\" stroke-dasharray=\"3,2\"/><text x=\"6\" y=\"88\" fill=\"#f59e0b\" font-size=\"8\" font-weight=\"bold\">FRONT</text><text x=\"4\" y=\"100\" fill=\"#f59e0b\" font-size=\"7\">Crouch here</text><line x1=\"264\" y1=\"90\" x2=\"232\" y2=\"75\" stroke=\"#f59e0b\" stroke-width=\"1.5\" stroke-dasharray=\"3,2\"/><text x=\"252\" y=\"88\" fill=\"#f59e0b\" font-size=\"8\" font-weight=\"bold\">REAR</text><text x=\"252\" y=\"100\" fill=\"#f59e0b\" font-size=\"7\">Crouch here</text><text x=\"14\" y=\"120\" fill=\"#4ade80\" font-size=\"8\">NORMAL: Dark coated metal, light dust from transit</text><text x=\"14\" y=\"132\" fill=\"#f87171\" font-size=\"8\">FLAG: Orange/brown rust patches, bent beams, fresh paint on frame</text><text x=\"14\" y=\"144\" fill=\"#475569\" font-size=\"7\">Use phone torch facing upward. Panvel coastal air = check carefully.</text></svg>"},"B.03":{"title":"Exhaust Pipe & Silencer - Rust & Damage","where":"The exhaust pipe runs along the length of the car underneath, ending at the silencer (rear box) and tailpipe.","how":"Look along the pipe from front to back. Check the main silencer box. Tap gently on the silencer - should sound solid. Check that the pipe is properly supported and not hanging unevenly.","good":"Metal pipe with slight heat discolouration near the tailpipe end = normal. Solidly supported.","bad":"Heavy surface rust, dents in the silencer, or exhaust hanging unevenly = not properly secured or damaged.","img":""},"B.04":{"title":"Suspension Arms - Check for Damage","where":"Behind and inside the wheels - the metal arms connecting the wheel assembly to the subframe.","how":"Look behind each wheel through the gap. The XUV 3XO has McPherson strut front and torsion beam rear. Look for cracks in the metal, bends, or heavy rust on the arms.","good":"Solid straight metal arms with factory coating.","bad":"Any crack, visible bend, or serious rust on a structural arm. Safety-critical components. Do not accept.","img":""},"B.05":{"title":"Chassis / Subframe - Structural Check","where":"The main structural beams visible underneath - running lengthways under the car.","how":"Look at the largest structural members (the main frame rails running front to back). They should be perfectly straight and have a uniform factory coating.","good":"Straight beams consistent factory-finish.","bad":"Any visible bend, kink, or freshly resprayed area on the structural rails = serious structural damage. Do NOT accept this car.","img":""},"B.06":{"title":"No Fluid Drips on Ground","where":"The ground directly under the whole car after it has been stationary for a few minutes.","how":"After the car has been parked for 5+ minutes, look at the ground under every part of the car - front, middle, and rear.","good":"Dry ground. One exception: small clear water drip from the AC drain is normal when AC has been running.","bad":"Oily dark patch = oil leak. Green or orange puddle = coolant. Brown/clear = brake fluid. Any coloured fluid = serious problem. Do not accept.","img":""},"C.01":{"title":"Factory Paint/Torque Marks on Bolts","where":"On the major bolts and nuts throughout the engine bay - engine mounts, suspension towers, firewall bolts.","how":"Look for small paint dabs or stripes that cross from the head of a bolt onto the metal surface around it. These are factory torque-witness marks confirming the bolt was tightened to spec at the factory and not moved since. Use phone torch to see clearly.","good":"Paint marks present and unbroken - the paint line runs continuously from bolt head to surrounding metal surface.","bad":"A mark where the paint line on the bolt head no longer aligns with the line on the surrounding metal = that bolt was loosened after the factory. Ask why.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/66338111855c8.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\"><svg viewBox=\"0 0 280 128\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:280px;border-radius:8px\"><rect width=\"280\" height=\"128\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">FACTORY TORQUE MARK CHECK</text><rect x=\"14\" y=\"24\" width=\"118\" height=\"72\" rx=\"5\" fill=\"#1e2d40\"/><text x=\"73\" y=\"40\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"9\" font-weight=\"bold\">GOOD - intact mark</text><circle cx=\"73\" cy=\"62\" r=\"14\" fill=\"#374151\" stroke=\"#475569\" stroke-width=\"2\"/><circle cx=\"73\" cy=\"62\" r=\"7\" fill=\"#1e293b\"/><rect x=\"69\" y=\"48\" width=\"18\" height=\"4\" rx=\"1\" fill=\"#f59e0b\" transform=\"rotate(30 73 62)\"/><text x=\"73\" y=\"102\" text-anchor=\"middle\" fill=\"#86efac\" font-size=\"8\">Paint mark crosses bolt to metal</text><rect x=\"152\" y=\"24\" width=\"118\" height=\"72\" rx=\"5\" fill=\"#2d1414\"/><text x=\"211\" y=\"40\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"9\" font-weight=\"bold\">BAD - shifted/broken</text><circle cx=\"211\" cy=\"62\" r=\"14\" fill=\"#374151\" stroke=\"#475569\" stroke-width=\"2\"/><circle cx=\"211\" cy=\"62\" r=\"7\" fill=\"#1e293b\"/><rect x=\"207\" y=\"48\" width=\"18\" height=\"4\" rx=\"1\" fill=\"#f59e0b\" transform=\"rotate(80 211 62)\"/><text x=\"211\" y=\"102\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"8\">Mark rotated = bolt loosened</text><text x=\"14\" y=\"116\" fill=\"#475569\" font-size=\"7\">Paint stripe must cross from bolt head onto surrounding metal. Broken line = tampered. Ask why.</text></svg>"},"C.02":{"title":"No Oil or Fluid Spillage in Engine Bay","where":"All surfaces inside the engine bay - engine block sides, firewall, bay floor.","how":"Use your phone torch and scan the entire bay. Look for oily smears or dark wet patches on the engine sides, around hose connections, at the bottom of the bay, and on the firewall. Light manufacturing dust is normal - wet or oily patches are not.","good":"Clean dry surfaces throughout.","bad":"Any oily smears or wet patches near hoses, valve cover, oil filter area, or the bay floor = an existing or past leak.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/66338111855c8.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\"><svg viewBox=\"0 0 290 118\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:290px;border-radius:8px\"><rect width=\"290\" height=\"118\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"18\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">ENGINE BAY - 4 FLUID CAPS TO CHECK</text><circle cx=\"38\" cy=\"58\" r=\"18\" fill=\"#164e63\" stroke=\"#22d3ee\" stroke-width=\"1.5\"/><text x=\"38\" y=\"55\" text-anchor=\"middle\" fill=\"#22d3ee\" font-size=\"13\">~</text><text x=\"38\" y=\"66\" text-anchor=\"middle\" fill=\"#22d3ee\" font-size=\"7\">C</text><text x=\"38\" y=\"84\" text-anchor=\"middle\" fill=\"#67e8f9\" font-size=\"8\">Coolant</text><text x=\"38\" y=\"95\" text-anchor=\"middle\" fill=\"#a5f3fc\" font-size=\"7\">Green/Orange</text><circle cx=\"104\" cy=\"58\" r=\"18\" fill=\"#1e3a5f\" stroke=\"#60a5fa\" stroke-width=\"1.5\"/><text x=\"104\" y=\"65\" text-anchor=\"middle\" fill=\"#60a5fa\" font-size=\"17\" font-weight=\"bold\">!</text><text x=\"104\" y=\"84\" text-anchor=\"middle\" fill=\"#93c5fd\" font-size=\"8\">Brake Fluid</text><text x=\"104\" y=\"95\" text-anchor=\"middle\" fill=\"#bfdbfe\" font-size=\"7\">Clear/Yellow</text><circle cx=\"178\" cy=\"58\" r=\"18\" fill=\"#3f2200\" stroke=\"#f59e0b\" stroke-width=\"1.5\"/><text x=\"178\" y=\"65\" text-anchor=\"middle\" fill=\"#f59e0b\" font-size=\"14\">&#128722;</text><text x=\"178\" y=\"84\" text-anchor=\"middle\" fill=\"#fbbf24\" font-size=\"8\">Engine Oil</text><text x=\"178\" y=\"95\" text-anchor=\"middle\" fill=\"#fde68a\" font-size=\"7\">Yellow cap</text><circle cx=\"248\" cy=\"58\" r=\"18\" fill=\"#0c1a2e\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/><text x=\"248\" y=\"65\" text-anchor=\"middle\" fill=\"#38bdf8\" font-size=\"13\">&#9729;</text><text x=\"248\" y=\"84\" text-anchor=\"middle\" fill=\"#7dd3fc\" font-size=\"8\">Washer</text><text x=\"248\" y=\"95\" text-anchor=\"middle\" fill=\"#bae6fd\" font-size=\"7\">Blue cap</text><text x=\"14\" y=\"112\" fill=\"#475569\" font-size=\"7\">All 4 tanks show MIN/MAX on the side. Level must sit between them. NEVER open coolant cap on warm engine.</text></svg>"},"C.03":{"title":"Engine Oil Dipstick - Level & Colour","where":"A brightly coloured pull ring (usually yellow or orange) sticking up from the engine.","how":"1. Car must be cold and on level ground. 2. Pull dipstick out fully. 3. Wipe clean with cloth. 4. Push all the way back in. 5. Pull out again slowly. 6. Read where the oil film ends on the stick. 7. Observe the colour.","good":"Oil level between MIN and MAX marks. Colour: light amber or honey-coloured = fresh oil.","bad":"Level below MIN = oil not topped up. Dark brown/black = old oil suspicious on new car. Milky or creamy = coolant mixing with oil = very serious. Do NOT drive.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/66338111855c8.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\"><svg viewBox=\"0 0 290 165\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:290px;border-radius:8px\"><rect width=\"290\" height=\"165\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">HOW TO READ THE OIL DIPSTICK</text><circle cx=\"28\" cy=\"36\" r=\"9\" fill=\"#1f5fa6\"/><text x=\"28\" y=\"40\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"9\" font-weight=\"bold\">1</text><text x=\"44\" y=\"34\" fill=\"#e2e8f0\" font-size=\"9\">Pull out. Wipe clean with cloth.</text><text x=\"44\" y=\"46\" fill=\"#94a3b8\" font-size=\"8\">Engine cold + car on flat ground.</text><circle cx=\"28\" cy=\"62\" r=\"9\" fill=\"#1f5fa6\"/><text x=\"28\" y=\"66\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"9\" font-weight=\"bold\">2</text><text x=\"44\" y=\"60\" fill=\"#e2e8f0\" font-size=\"9\">Push fully back in. Count to 3.</text><circle cx=\"28\" cy=\"86\" r=\"9\" fill=\"#1f5fa6\"/><text x=\"28\" y=\"90\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"9\" font-weight=\"bold\">3</text><text x=\"44\" y=\"84\" fill=\"#e2e8f0\" font-size=\"9\">Pull out again. READ the oil film.</text><rect x=\"48\" y=\"100\" width=\"7\" height=\"52\" rx=\"3\" fill=\"#475569\"/><rect x=\"44\" y=\"120\" width=\"15\" height=\"2.5\" rx=\"1\" fill=\"#f59e0b\"/><text x=\"64\" y=\"123\" fill=\"#f59e0b\" font-size=\"8\" font-weight=\"bold\">MAX</text><rect x=\"44\" y=\"140\" width=\"15\" height=\"2.5\" rx=\"1\" fill=\"#f59e0b\"/><text x=\"64\" y=\"143\" fill=\"#f59e0b\" font-size=\"8\" font-weight=\"bold\">MIN</text><rect x=\"44\" y=\"123\" width=\"15\" height=\"17\" fill=\"rgba(34,197,94,0.3)\"/><text x=\"86\" y=\"133\" fill=\"#4ade80\" font-size=\"9\">Level here = OK</text><rect x=\"14\" y=\"148\" width=\"13\" height=\"10\" rx=\"2\" fill=\"#c8922a\"/><text x=\"32\" y=\"157\" fill=\"#86efac\" font-size=\"8\">Amber/honey = Fresh</text><rect x=\"130\" y=\"148\" width=\"13\" height=\"10\" rx=\"2\" fill=\"#120800\"/><text x=\"148\" y=\"157\" fill=\"#f87171\" font-size=\"8\">Dark/black = Flag</text><rect x=\"210\" y=\"148\" width=\"13\" height=\"10\" rx=\"2\" fill=\"#e8e8e0\"/><text x=\"228\" y=\"157\" fill=\"#ef4444\" font-size=\"8\">Milky = SERIOUS</text></svg>"},"C.04":{"title":"Coolant Level - Between MIN and MAX","where":"A translucent white/yellow plastic reservoir tank in engine bay with pressure cap. DO NOT open if engine is warm.","how":"Look at the outside of the reservoir tank. You can see the level through the translucent plastic. It should sit between the MIN and MAX marks. The coolant is usually green or orange.","good":"Level clearly between MIN and MAX marks.","bad":"Empty or below MIN = possible coolant leak. Overfill (above MAX) = minor concern but note it.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/66338111855c8.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\"><svg viewBox=\"0 0 290 118\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:290px;border-radius:8px\"><rect width=\"290\" height=\"118\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"18\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">ENGINE BAY - 4 FLUID CAPS TO CHECK</text><circle cx=\"38\" cy=\"58\" r=\"18\" fill=\"#164e63\" stroke=\"#22d3ee\" stroke-width=\"1.5\"/><text x=\"38\" y=\"55\" text-anchor=\"middle\" fill=\"#22d3ee\" font-size=\"13\">~</text><text x=\"38\" y=\"66\" text-anchor=\"middle\" fill=\"#22d3ee\" font-size=\"7\">C</text><text x=\"38\" y=\"84\" text-anchor=\"middle\" fill=\"#67e8f9\" font-size=\"8\">Coolant</text><text x=\"38\" y=\"95\" text-anchor=\"middle\" fill=\"#a5f3fc\" font-size=\"7\">Green/Orange</text><circle cx=\"104\" cy=\"58\" r=\"18\" fill=\"#1e3a5f\" stroke=\"#60a5fa\" stroke-width=\"1.5\"/><text x=\"104\" y=\"65\" text-anchor=\"middle\" fill=\"#60a5fa\" font-size=\"17\" font-weight=\"bold\">!</text><text x=\"104\" y=\"84\" text-anchor=\"middle\" fill=\"#93c5fd\" font-size=\"8\">Brake Fluid</text><text x=\"104\" y=\"95\" text-anchor=\"middle\" fill=\"#bfdbfe\" font-size=\"7\">Clear/Yellow</text><circle cx=\"178\" cy=\"58\" r=\"18\" fill=\"#3f2200\" stroke=\"#f59e0b\" stroke-width=\"1.5\"/><text x=\"178\" y=\"65\" text-anchor=\"middle\" fill=\"#f59e0b\" font-size=\"14\">&#128722;</text><text x=\"178\" y=\"84\" text-anchor=\"middle\" fill=\"#fbbf24\" font-size=\"8\">Engine Oil</text><text x=\"178\" y=\"95\" text-anchor=\"middle\" fill=\"#fde68a\" font-size=\"7\">Yellow cap</text><circle cx=\"248\" cy=\"58\" r=\"18\" fill=\"#0c1a2e\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/><text x=\"248\" y=\"65\" text-anchor=\"middle\" fill=\"#38bdf8\" font-size=\"13\">&#9729;</text><text x=\"248\" y=\"84\" text-anchor=\"middle\" fill=\"#7dd3fc\" font-size=\"8\">Washer</text><text x=\"248\" y=\"95\" text-anchor=\"middle\" fill=\"#bae6fd\" font-size=\"7\">Blue cap</text><text x=\"14\" y=\"112\" fill=\"#475569\" font-size=\"7\">All 4 tanks show MIN/MAX on the side. Level must sit between them. NEVER open coolant cap on warm engine.</text></svg>"},"C.05":{"title":"Brake Fluid - Between MIN and MAX","where":"A small translucent reservoir toward the rear of engine bay on driver side. Cap has a circle with exclamation mark symbol.","how":"Look at the MIN and MAX lines on the side of the translucent reservoir without opening it. The brake fluid should be between these lines.","good":"Level between MIN and MAX marks with clear or pale-yellow fluid.","bad":"Level below MIN = possible brake fluid leak = serious safety concern. Do not accept until investigated.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/66338111855c8.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\"><svg viewBox=\"0 0 290 118\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:290px;border-radius:8px\"><rect width=\"290\" height=\"118\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"18\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">ENGINE BAY - 4 FLUID CAPS TO CHECK</text><circle cx=\"38\" cy=\"58\" r=\"18\" fill=\"#164e63\" stroke=\"#22d3ee\" stroke-width=\"1.5\"/><text x=\"38\" y=\"55\" text-anchor=\"middle\" fill=\"#22d3ee\" font-size=\"13\">~</text><text x=\"38\" y=\"66\" text-anchor=\"middle\" fill=\"#22d3ee\" font-size=\"7\">C</text><text x=\"38\" y=\"84\" text-anchor=\"middle\" fill=\"#67e8f9\" font-size=\"8\">Coolant</text><text x=\"38\" y=\"95\" text-anchor=\"middle\" fill=\"#a5f3fc\" font-size=\"7\">Green/Orange</text><circle cx=\"104\" cy=\"58\" r=\"18\" fill=\"#1e3a5f\" stroke=\"#60a5fa\" stroke-width=\"1.5\"/><text x=\"104\" y=\"65\" text-anchor=\"middle\" fill=\"#60a5fa\" font-size=\"17\" font-weight=\"bold\">!</text><text x=\"104\" y=\"84\" text-anchor=\"middle\" fill=\"#93c5fd\" font-size=\"8\">Brake Fluid</text><text x=\"104\" y=\"95\" text-anchor=\"middle\" fill=\"#bfdbfe\" font-size=\"7\">Clear/Yellow</text><circle cx=\"178\" cy=\"58\" r=\"18\" fill=\"#3f2200\" stroke=\"#f59e0b\" stroke-width=\"1.5\"/><text x=\"178\" y=\"65\" text-anchor=\"middle\" fill=\"#f59e0b\" font-size=\"14\">&#128722;</text><text x=\"178\" y=\"84\" text-anchor=\"middle\" fill=\"#fbbf24\" font-size=\"8\">Engine Oil</text><text x=\"178\" y=\"95\" text-anchor=\"middle\" fill=\"#fde68a\" font-size=\"7\">Yellow cap</text><circle cx=\"248\" cy=\"58\" r=\"18\" fill=\"#0c1a2e\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/><text x=\"248\" y=\"65\" text-anchor=\"middle\" fill=\"#38bdf8\" font-size=\"13\">&#9729;</text><text x=\"248\" y=\"84\" text-anchor=\"middle\" fill=\"#7dd3fc\" font-size=\"8\">Washer</text><text x=\"248\" y=\"95\" text-anchor=\"middle\" fill=\"#bae6fd\" font-size=\"7\">Blue cap</text><text x=\"14\" y=\"112\" fill=\"#475569\" font-size=\"7\">All 4 tanks show MIN/MAX on the side. Level must sit between them. NEVER open coolant cap on warm engine.</text></svg>"},"C.06":{"title":"Windshield Washer Fluid - Filled","where":"A translucent tank with a blue cap showing a windscreen + water droplet symbol.","how":"Check that the tank has fluid visible inside it - it is translucent so you can see the blue/clear washer fluid level. Later during the drive confirm the spray actually works.","good":"Tank visibly filled with washer fluid.","bad":"Empty tank. Ask dealer to top up before delivery.","img":""},"C.07":{"title":"All Fluid Caps Properly Secured","where":"Oil filler cap (yellow), coolant reservoir cap, brake fluid cap, and washer bottle cap.","how":"Gently try twisting each cap a quarter turn to confirm it is locked. Do not force. The caps should resist and stay locked.","good":"All caps firmly locked. None wobble or spin freely.","bad":"A cap that is loose or improperly seated = someone opened it and did not reseat it correctly.","img":""},"C.08":{"title":"Battery Terminals - No Corrosion","where":"The battery sits in the engine bay. A black rectangular box with two cable clamps on top - RED clamp for positive (+) and BLACK for negative (-).","how":"Look at both terminals for any white, green, or blue powdery deposits (corrosion). Gently try to wiggle each clamp - it should be completely firm.","good":"Clean shiny corrosion-free terminals with tight clamps.","bad":"White or green powder around terminals (corrosion) = poor storage condition. Loose clamp = improper installation.","img":""},"C.09":{"title":"Wiring & Connectors - No Damage","where":"The wiring harnesses (bunches of coloured cables) running throughout the engine bay.","how":"Scan the visible wiring with your torch. Look for: cut or frayed insulation (bare copper showing), cables rubbing against hot engine parts, and any plug connector that appears half-disconnected.","good":"Clean cables with fully intact insulation. All connectors fully seated.","bad":"Any cut, chafed, or burned insulation. A connector that is partially unplugged.","img":""},"C.10":{"title":"Bonnet Insulation Pad - Intact","where":"The underside of the bonnet itself - a soft padded layer glued to the inside of the bonnet.","how":"With bonnet open, look up at the underside. Check the insulation pad is present and fully attached at all edges and centre. It should not sag or have torn sections.","good":"Fully attached intact insulation pad covering the bonnet underside.","bad":"Sagging, torn, or partially detached pad. It will eventually fall and can interfere with the engine.","img":""},"C.11":{"title":"Start Engine - Listen Carefully","where":"Inside and outside the car when the engine first starts.","how":"Press start (foot on brake). Listen carefully for the first 5 seconds of startup, then at warm idle. You are listening for: any metallic knocking or rattling (bearings), harsh mechanical grinding, or an uneven hunt in idle speed where the engine revs up and down irregularly.","good":"Smooth quick start followed by a steady even idle. A slight character/thrum is normal for a 3-cylinder engine.","bad":"Metallic knocking at any RPM = bearing issue. Harsh rattling = timing chain or mount. Uneven sputtering = cylinder misfiring.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/66338111855c8.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"C.12":{"title":"Engine Vibration - 3-Cylinder Is Normal","where":"Felt through the gear knob, steering wheel, and floor at idle.","how":"At idle (engine on, car in Park), lightly rest your palm on the gear knob. Feel the vibration level. Also rest fingertips on the steering wheel. You will feel some vibration - this is inherent to a 3-cylinder design.","good":"A light regular even vibration felt through the gear knob = completely NORMAL for this 3-cylinder engine. Not a defect.","bad":"Violent harsh shaking. The whole car shuddering. An irregular or pulsing vibration with uneven beats = engine fault.","img":""},"C.13":{"title":"Bonnet Open - Hazards Activate","where":"The hazard warning lights - outside the car (four corners flashing).","how":"With ignition on and engine running, open the bonnet. Stand back and look at the car - hazard lights should begin flashing automatically as a warning. Close the bonnet and confirm they stop.","good":"Hazards flash when bonnet is opened, stop when bonnet is closed.","bad":"No automatic hazard response when bonnet opens = feature not functioning.","img":""},"C.14":{"title":"No New Leaks With Engine Running","where":"The engine bay and the ground under the car.","how":"With engine running and at idle for 3-4 minutes, scan the engine bay for any new wet patches that were not there before startup. Also check the ground under the car.","good":"Engine bay stays dry. Ground stays dry.","bad":"Any new wet patches appearing = an active pressurised leak that only appears when engine is running. Serious.","img":""},"D.01":{"title":"Seats - Tears, Stains & Stitching","where":"All 5 seat surfaces: front driver, front passenger, and 3 rear positions.","how":"Inspect each seat cushion, backrest, and headrest in good light. Run your fingers along all the stitching edges. Look for: tears or cuts in the fabric, any stains or discolouration, and loose or missing stitching. The AX5 has black fabric upholstery throughout.","good":"Clean uniform black fabric with tight even stitching on all seats.","bad":"Any tear, stain, or loose stitching on a brand-new car = the car was used as a test/demo vehicle. Flag every imperfection.","img":""},"D.02":{"title":"Driver Seat Adjustments","where":"Adjustment levers under and to the side of the driver seat.","how":"Slide the seat fully forward, then fully back. Tilt the backrest forward and back through its full range. Raise and lower seat height if adjustable. All movements should be smooth with no grinding or clicking. The seat should lock firmly at each position.","good":"All movements smooth and positive. Seat locks securely at each position.","bad":"Any movement that is stiff, jerky, makes grinding noises, or fails to lock in position.","img":""},"D.03":{"title":"60:40 Rear Seat Fold","where":"The rear seat backrest. Release tabs are usually at the top of each section - 60% left, 40% right.","how":"Find the release tab or strap at the top of each backrest section. Pull to release. The backrest should fold flat forward onto the cushion. Then push it back up until it clicks locked in the upright position. Confirm it is solid and does not wobble when locked.","good":"Both sections fold forward smoothly and lock upright with a solid click.","bad":"Backrest that will not fold, or does not latch upright securely = latch issue.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/6633810691f3c.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"D.04":{"title":"All 5 Seatbelts - Pull Test","where":"Each seatbelt retractor - 5 total (2 front, 3 rear). Mounted at shoulder height on the pillars.","how":"For each belt: 1) Pull webbing out slowly - should extend smoothly and silently. 2) Give it a single sharp hard yank - it must lock immediately and not extend. 3) Release slowly - belt should retract completely on its own. Also check front belts can be adjusted for height.","good":"Each belt extends smoothly, locks instantly on a sharp tug, and retracts cleanly.","bad":"A belt that does NOT lock on a sharp pull = faulty inertia reel = safety issue. Do not accept.","img":"<svg viewBox=\"0 0 280 118\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:280px;border-radius:8px\"><rect width=\"280\" height=\"118\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">SEATBELT PULL TEST - 3 STEPS (all 5 belts)</text><circle cx=\"26\" cy=\"38\" r=\"10\" fill=\"#1f5fa6\"/><text x=\"26\" y=\"42\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"10\" font-weight=\"bold\">1</text><text x=\"42\" y=\"34\" fill=\"#e2e8f0\" font-size=\"9\">Pull belt gently outward</text><text x=\"42\" y=\"46\" fill=\"#94a3b8\" font-size=\"8\">Should extend smoothly</text><circle cx=\"26\" cy=\"68\" r=\"10\" fill=\"#1f5fa6\"/><text x=\"26\" y=\"72\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"10\" font-weight=\"bold\">2</text><text x=\"42\" y=\"64\" fill=\"#e2e8f0\" font-size=\"9\">Give it a sharp hard YANK</text><text x=\"42\" y=\"76\" fill=\"#22C55E\" font-size=\"9\" font-weight=\"bold\">Must LOCK immediately - does not budge</text><circle cx=\"26\" cy=\"98\" r=\"10\" fill=\"#1f5fa6\"/><text x=\"26\" y=\"102\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"10\" font-weight=\"bold\">3</text><text x=\"42\" y=\"94\" fill=\"#e2e8f0\" font-size=\"9\">Release - retracts cleanly on its own</text><text x=\"42\" y=\"106\" fill=\"#f87171\" font-size=\"8\">Belt that does NOT lock on yank = inertia reel fault</text></svg>"},"D.05":{"title":"ISOFIX Child Seat Mounts","where":"Between rear seat cushion and backrest on the two outer rear positions. Look for small anchor labels or metal bar loops.","how":"Reach between the seat cushion and backrest on the left outer rear seat. Feel for two metal bar loops (the ISOFIX anchors). You may also see a small label with the ISOFIX symbol. Repeat for the right outer rear seat.","good":"Two metal anchor bars accessible on each outer rear seat position.","bad":"Anchors not present or covers that cannot be opened. The XUV 3XO AX5 has ISOFIX - if missing, flag it.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/6633810691f3c.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\"><svg viewBox=\"0 0 280 128\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:280px;border-radius:8px\"><rect width=\"280\" height=\"128\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">ISOFIX LOCATION - REAR OUTER SEATS</text><rect x=\"30\" y=\"28\" width=\"220\" height=\"66\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\" stroke-width=\"1.5\"/><rect x=\"30\" y=\"70\" width=\"220\" height=\"24\" rx=\"4\" fill=\"#0f172a\" stroke=\"#334155\" stroke-width=\"1\"/><text x=\"140\" y=\"52\" text-anchor=\"middle\" fill=\"#60a5fa\" font-size=\"9\">Rear seat backrest</text><text x=\"140\" y=\"86\" text-anchor=\"middle\" fill=\"#475569\" font-size=\"9\">Seat cushion</text><rect x=\"64\" y=\"66\" width=\"8\" height=\"8\" rx=\"1\" fill=\"#f59e0b\" stroke=\"#fbbf24\" stroke-width=\"1\"/><rect x=\"80\" y=\"66\" width=\"8\" height=\"8\" rx=\"1\" fill=\"#f59e0b\" stroke=\"#fbbf24\" stroke-width=\"1\"/><text x=\"72\" y=\"102\" text-anchor=\"middle\" fill=\"#fbbf24\" font-size=\"8\">Left outer seat</text><rect x=\"184\" y=\"66\" width=\"8\" height=\"8\" rx=\"1\" fill=\"#f59e0b\" stroke=\"#fbbf24\" stroke-width=\"1\"/><rect x=\"200\" y=\"66\" width=\"8\" height=\"8\" rx=\"1\" fill=\"#f59e0b\" stroke=\"#fbbf24\" stroke-width=\"1\"/><text x=\"196\" y=\"102\" text-anchor=\"middle\" fill=\"#fbbf24\" font-size=\"8\">Right outer seat</text><text x=\"14\" y=\"116\" fill=\"#4ade80\" font-size=\"8\">Feel between cushion and backrest on each outer rear seat. Should find 2 metal anchor bars per side.</text></svg>"},"D.06":{"title":"Rear Seat Armrest","where":"The centre section of the rear seat backrest - folds down to become an armrest.","how":"Pull the tab or strap at the top of the centre rear section and fold it down. Check the cup holders inset in the folded armrest. Fold it back up - should click locked in the upright position.","good":"Folds down smoothly, cup holders intact, clicks locked upright.","bad":"Stiff movement, cup holders missing or broken, does not lock upright.","img":""},"D.07":{"title":"Front Seatback Pockets","where":"The fabric pockets on the back of both front seat backrests.","how":"Check the pocket fabric is not torn or stretched. Pull the elastic bands at the top of the pocket and release - they should snap back firmly.","good":"Intact pocket fabric, elastic bands that snap back with good tension.","bad":"Torn fabric or elastic bands that are overstretched and do not retract = the car was used extensively.","img":""},"D.08":{"title":"Dashboard & Console - No Scratches","where":"Dashboard top surface, centre console, door panel surfaces, and the steering column surround.","how":"In good light, look at all plastic and soft-touch surfaces from various angles. The XUV 3XO AX5 has a mix of gloss-black panels and soft-touch surfaces. Gloss-black areas pick up swirl marks very easily. Look for scratches under the infotainment screen, around buttons, and on all door panels.","good":"Unmarked pristine plastic surfaces throughout.","bad":"Swirl marks on any gloss-black surface, or scratches on soft-touch panels = handling/cleaning damage. Document each one.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380df77b98.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"D.09":{"title":"Interior Panel Gaps - Flush Fit","where":"Where any two interior panels meet: dashboard to door panel, centre console to dashboard, infotainment screen surround.","how":"Look at every join between panels. They should sit flush with each other and show consistent even gaps. Press any suspect panel gently - it should not flex or click.","good":"All panels sit flush. No panel flexes when pressed gently.","bad":"A panel that sticks out, shows an inconsistent gap, or flexes/clicks when pressed = not properly clipped.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380df77b98.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"D.10":{"title":"Button Labels - Clear & Not Faded","where":"Every button and switch on dashboard, centre console, door panels, and steering wheel.","how":"Look at the icon or text printed or etched on each button in good light. The labels should be sharp and fully legible.","good":"All labels crisp and clearly legible.","bad":"Any faded, rubbed, or missing label on a new car = poor quality control or the car was used extensively.","img":""},"D.11":{"title":"Roof Lining (Headliner) - No Sag","where":"The fabric or foam-covered material on the inside of the roof.","how":"Look up at the entire headliner from both front and rear. Check for any sagging sections (especially centre), stains (usually indicate water leaked through the roof or sunroof seal), or lifting edges where it meets pillars and the sunroof frame.","good":"Taut clean headliner fully adhered at all edges.","bad":"Sagging centre section (adhesive failed), stains (water ingress history), or lifting edges.","img":""},"D.12":{"title":"Sunglass Holder","where":"In the roof console above the interior rear-view mirror.","how":"Push or pull the cover to open the holder. Check inside for the felt lining. Close it - should click shut with a positive click.","good":"Opens and closes with a positive click. Felt lining intact.","bad":"Does not click shut, or felt lining is torn or missing.","img":""},"D.13":{"title":"Sunvisors & Vanity Mirrors","where":"Above the driver and front passenger, folded up against the roof.","how":"Flip each visor down. Swing it sideways toward the window (should pivot on a hinge). Open the vanity mirror cover - mirror should be intact with no cracks. Tap the small vanity light button to confirm the light works.","good":"Both visors pivot smoothly, mirrors intact, vanity lights work on both sides.","bad":"Loose visor pivot, cracked mirror, or non-working vanity light.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380df77b98.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"D.14":{"title":"Armrest Storage & Glovebox","where":"Centre front armrest (lifts up from the console). Glovebox in front of front passenger (press button).","how":"Lift the armrest lid and inspect inside. Press the glovebox button firmly - it should spring open cleanly. Close it until it latches. Both should operate with a definitive click.","good":"Both open cleanly and latch shut positively.","bad":"A lid that does not latch shut, or a glovebox that springs open on its own or does not latch.","img":""},"D.15":{"title":"Boot Lining & Boot Floor","where":"The carpet lining inside the boot and the removable floor board.","how":"Look at the boot carpet for proper fitment along walls and floor. Lift the floor board and check it sits flat. Confirm the carpet is not stained or wet - wet carpet = water ingress history.","good":"Clean properly fitted carpet and flat floor board.","bad":"Peeling carpet, stains, wet carpet (serious - water has been getting in), or uneven floor board.","img":""},"D.16":{"title":"Dash Cleaning Strip & Mobile Pad Present","where":"Cleaning strip in a small tray at the top of the dashboard. Wireless charger pad in the centre console.","how":"Confirm both are present. The cleaning strip is usually a microfibre strip in a recess on the dash. The wireless charging pad is in the centre console below the gear selector.","good":"Both items present and in good condition.","bad":"Either missing = flag before signing.","img":""},"D.17":{"title":"Engine Oil Warning Lamp","where":"An oil can symbol in the digital instrument cluster.","how":"Turn the ignition ON without starting the engine. The oil pressure lamp (oil can icon) must illuminate. Now start the engine - the lamp must go out within a few seconds.","good":"Oil lamp lights on ignition, goes out after engine starts.","bad":"Oil lamp stays on after engine starts = oil pressure fault. DO NOT DRIVE. Serious safety issue.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380fc3fdf4.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\"><svg viewBox=\"0 0 290 140\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:290px;border-radius:8px\"><rect width=\"290\" height=\"140\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">DASHBOARD WARNING LAMPS - IGNITION ON</text><rect x=\"10\" y=\"24\" width=\"54\" height=\"46\" rx=\"4\" fill=\"#1c1200\"/><text x=\"37\" y=\"46\" text-anchor=\"middle\" fill=\"#f59e0b\" font-size=\"16\">&#128722;</text><text x=\"37\" y=\"59\" text-anchor=\"middle\" fill=\"#fbbf24\" font-size=\"7\">OIL</text><text x=\"37\" y=\"68\" text-anchor=\"middle\" fill=\"#fde68a\" font-size=\"6\">ON then OFF ok</text><rect x=\"72\" y=\"24\" width=\"54\" height=\"46\" rx=\"4\" fill=\"#1a0a0a\"/><text x=\"99\" y=\"48\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"15\">&#128267;</text><text x=\"99\" y=\"59\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"7\">BATTERY</text><text x=\"99\" y=\"68\" text-anchor=\"middle\" fill=\"#fecaca\" font-size=\"6\">ON then OFF ok</text><rect x=\"134\" y=\"24\" width=\"54\" height=\"46\" rx=\"4\" fill=\"#0f1a0f\"/><text x=\"161\" y=\"52\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"11\" font-weight=\"bold\">ABS</text><text x=\"161\" y=\"62\" text-anchor=\"middle\" fill=\"#86efac\" font-size=\"6\">ON then OFF ok</text><rect x=\"196\" y=\"24\" width=\"54\" height=\"46\" rx=\"4\" fill=\"#1a0a0a\"/><text x=\"223\" y=\"49\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"15\">&#9678;</text><text x=\"223\" y=\"59\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"7\">AIRBAG/SRS</text><text x=\"223\" y=\"68\" text-anchor=\"middle\" fill=\"#fecaca\" font-size=\"6\">ON then OFF ok</text><rect x=\"10\" y=\"78\" width=\"270\" height=\"18\" rx=\"4\" fill=\"#14532d\"/><text x=\"145\" y=\"91\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"9\" font-weight=\"bold\">NORMAL: All lamps light briefly then GO OUT after start</text><rect x=\"10\" y=\"100\" width=\"270\" height=\"18\" rx=\"4\" fill=\"#450a0a\"/><text x=\"145\" y=\"113\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"9\" font-weight=\"bold\">PROBLEM: Any lamp stays ON after start = FLAG</text><text x=\"14\" y=\"130\" fill=\"#6b7280\" font-size=\"8\">Oil on = do not drive. Airbag on = safety issue. Battery on = charging fault.</text></svg>"},"D.18":{"title":"Battery Warning Lamp","where":"Battery symbol in the instrument cluster.","how":"Ignition ON (engine off) - battery lamp glows. Start engine - lamp goes out.","good":"Battery lamp on with ignition, off after start.","bad":"Lamp stays on after starting = alternator/charging system fault.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380fc3fdf4.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\"><svg viewBox=\"0 0 290 140\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:290px;border-radius:8px\"><rect width=\"290\" height=\"140\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">DASHBOARD WARNING LAMPS - IGNITION ON</text><rect x=\"10\" y=\"24\" width=\"54\" height=\"46\" rx=\"4\" fill=\"#1c1200\"/><text x=\"37\" y=\"46\" text-anchor=\"middle\" fill=\"#f59e0b\" font-size=\"16\">&#128722;</text><text x=\"37\" y=\"59\" text-anchor=\"middle\" fill=\"#fbbf24\" font-size=\"7\">OIL</text><text x=\"37\" y=\"68\" text-anchor=\"middle\" fill=\"#fde68a\" font-size=\"6\">ON then OFF ok</text><rect x=\"72\" y=\"24\" width=\"54\" height=\"46\" rx=\"4\" fill=\"#1a0a0a\"/><text x=\"99\" y=\"48\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"15\">&#128267;</text><text x=\"99\" y=\"59\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"7\">BATTERY</text><text x=\"99\" y=\"68\" text-anchor=\"middle\" fill=\"#fecaca\" font-size=\"6\">ON then OFF ok</text><rect x=\"134\" y=\"24\" width=\"54\" height=\"46\" rx=\"4\" fill=\"#0f1a0f\"/><text x=\"161\" y=\"52\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"11\" font-weight=\"bold\">ABS</text><text x=\"161\" y=\"62\" text-anchor=\"middle\" fill=\"#86efac\" font-size=\"6\">ON then OFF ok</text><rect x=\"196\" y=\"24\" width=\"54\" height=\"46\" rx=\"4\" fill=\"#1a0a0a\"/><text x=\"223\" y=\"49\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"15\">&#9678;</text><text x=\"223\" y=\"59\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"7\">AIRBAG/SRS</text><text x=\"223\" y=\"68\" text-anchor=\"middle\" fill=\"#fecaca\" font-size=\"6\">ON then OFF ok</text><rect x=\"10\" y=\"78\" width=\"270\" height=\"18\" rx=\"4\" fill=\"#14532d\"/><text x=\"145\" y=\"91\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"9\" font-weight=\"bold\">NORMAL: All lamps light briefly then GO OUT after start</text><rect x=\"10\" y=\"100\" width=\"270\" height=\"18\" rx=\"4\" fill=\"#450a0a\"/><text x=\"145\" y=\"113\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"9\" font-weight=\"bold\">PROBLEM: Any lamp stays ON after start = FLAG</text><text x=\"14\" y=\"130\" fill=\"#6b7280\" font-size=\"8\">Oil on = do not drive. Airbag on = safety issue. Battery on = charging fault.</text></svg>"},"D.19":{"title":"Door-Open Warning Lamp","where":"A car silhouette with open door symbol in the cluster.","how":"Open one door - the lamp should appear. Close all doors - it should disappear. Test each door in turn.","good":"Lamp appears with any open door, disappears when all are closed.","bad":"Lamp stays on with all doors shut = a door sensor is faulty.","img":""},"D.20":{"title":"Handbrake Warning Lamp","where":"A red exclamation mark or (P) symbol in the cluster.","how":"Engage the handbrake - the lamp appears. Release it fully - the lamp disappears.","good":"Lamp matches handbrake position exactly.","bad":"Lamp stays on after releasing handbrake = handbrake not fully releasing or switch fault.","img":""},"D.21":{"title":"Airbag (SRS) Warning Lamp","where":"SRS or airbag symbol in the cluster - circle with lines radiating.","how":"On ignition, this lamp lights briefly as part of the system self-check. After engine start it should go out. If it stays on, the airbag control module has detected a fault.","good":"Lights briefly on ignition, goes out after engine starts.","bad":"Stays on after startup = airbag system fault. SAFETY SYSTEM. Must be repaired before delivery. Do not accept.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380fc3fdf4.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\"><svg viewBox=\"0 0 290 140\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:290px;border-radius:8px\"><rect width=\"290\" height=\"140\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">DASHBOARD WARNING LAMPS - IGNITION ON</text><rect x=\"10\" y=\"24\" width=\"54\" height=\"46\" rx=\"4\" fill=\"#1c1200\"/><text x=\"37\" y=\"46\" text-anchor=\"middle\" fill=\"#f59e0b\" font-size=\"16\">&#128722;</text><text x=\"37\" y=\"59\" text-anchor=\"middle\" fill=\"#fbbf24\" font-size=\"7\">OIL</text><text x=\"37\" y=\"68\" text-anchor=\"middle\" fill=\"#fde68a\" font-size=\"6\">ON then OFF ok</text><rect x=\"72\" y=\"24\" width=\"54\" height=\"46\" rx=\"4\" fill=\"#1a0a0a\"/><text x=\"99\" y=\"48\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"15\">&#128267;</text><text x=\"99\" y=\"59\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"7\">BATTERY</text><text x=\"99\" y=\"68\" text-anchor=\"middle\" fill=\"#fecaca\" font-size=\"6\">ON then OFF ok</text><rect x=\"134\" y=\"24\" width=\"54\" height=\"46\" rx=\"4\" fill=\"#0f1a0f\"/><text x=\"161\" y=\"52\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"11\" font-weight=\"bold\">ABS</text><text x=\"161\" y=\"62\" text-anchor=\"middle\" fill=\"#86efac\" font-size=\"6\">ON then OFF ok</text><rect x=\"196\" y=\"24\" width=\"54\" height=\"46\" rx=\"4\" fill=\"#1a0a0a\"/><text x=\"223\" y=\"49\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"15\">&#9678;</text><text x=\"223\" y=\"59\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"7\">AIRBAG/SRS</text><text x=\"223\" y=\"68\" text-anchor=\"middle\" fill=\"#fecaca\" font-size=\"6\">ON then OFF ok</text><rect x=\"10\" y=\"78\" width=\"270\" height=\"18\" rx=\"4\" fill=\"#14532d\"/><text x=\"145\" y=\"91\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"9\" font-weight=\"bold\">NORMAL: All lamps light briefly then GO OUT after start</text><rect x=\"10\" y=\"100\" width=\"270\" height=\"18\" rx=\"4\" fill=\"#450a0a\"/><text x=\"145\" y=\"113\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"9\" font-weight=\"bold\">PROBLEM: Any lamp stays ON after start = FLAG</text><text x=\"14\" y=\"130\" fill=\"#6b7280\" font-size=\"8\">Oil on = do not drive. Airbag on = safety issue. Battery on = charging fault.</text></svg>"},"D.22":{"title":"ABS / EBD / ESP Warning Lamps","where":"ABS, EBD, ESP symbols in the cluster.","how":"On ignition and during the first few seconds after engine start, these briefly illuminate as part of the self-check. They should then go out.","good":"All light briefly then go out within a few seconds of engine start.","bad":"Any staying on permanently = fault in braking or stability system. Safety concern. Do not accept.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380fc3fdf4.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\"><svg viewBox=\"0 0 290 140\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:290px;border-radius:8px\"><rect width=\"290\" height=\"140\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">DASHBOARD WARNING LAMPS - IGNITION ON</text><rect x=\"10\" y=\"24\" width=\"54\" height=\"46\" rx=\"4\" fill=\"#1c1200\"/><text x=\"37\" y=\"46\" text-anchor=\"middle\" fill=\"#f59e0b\" font-size=\"16\">&#128722;</text><text x=\"37\" y=\"59\" text-anchor=\"middle\" fill=\"#fbbf24\" font-size=\"7\">OIL</text><text x=\"37\" y=\"68\" text-anchor=\"middle\" fill=\"#fde68a\" font-size=\"6\">ON then OFF ok</text><rect x=\"72\" y=\"24\" width=\"54\" height=\"46\" rx=\"4\" fill=\"#1a0a0a\"/><text x=\"99\" y=\"48\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"15\">&#128267;</text><text x=\"99\" y=\"59\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"7\">BATTERY</text><text x=\"99\" y=\"68\" text-anchor=\"middle\" fill=\"#fecaca\" font-size=\"6\">ON then OFF ok</text><rect x=\"134\" y=\"24\" width=\"54\" height=\"46\" rx=\"4\" fill=\"#0f1a0f\"/><text x=\"161\" y=\"52\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"11\" font-weight=\"bold\">ABS</text><text x=\"161\" y=\"62\" text-anchor=\"middle\" fill=\"#86efac\" font-size=\"6\">ON then OFF ok</text><rect x=\"196\" y=\"24\" width=\"54\" height=\"46\" rx=\"4\" fill=\"#1a0a0a\"/><text x=\"223\" y=\"49\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"15\">&#9678;</text><text x=\"223\" y=\"59\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"7\">AIRBAG/SRS</text><text x=\"223\" y=\"68\" text-anchor=\"middle\" fill=\"#fecaca\" font-size=\"6\">ON then OFF ok</text><rect x=\"10\" y=\"78\" width=\"270\" height=\"18\" rx=\"4\" fill=\"#14532d\"/><text x=\"145\" y=\"91\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"9\" font-weight=\"bold\">NORMAL: All lamps light briefly then GO OUT after start</text><rect x=\"10\" y=\"100\" width=\"270\" height=\"18\" rx=\"4\" fill=\"#450a0a\"/><text x=\"145\" y=\"113\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"9\" font-weight=\"bold\">PROBLEM: Any lamp stays ON after start = FLAG</text><text x=\"14\" y=\"130\" fill=\"#6b7280\" font-size=\"8\">Oil on = do not drive. Airbag on = safety issue. Battery on = charging fault.</text></svg>"},"E.01":{"title":"Digital Cluster - Dead Pixel Check","where":"The 10.25-inch digital screen behind the steering wheel.","how":"With ignition on, look closely at the entire display surface for any permanently black or permanently coloured dots that remain when the rest of the display changes. Tilt your viewing angle slightly.","good":"Completely uniform flawless display.","bad":"Any permanently dark or stuck-colour pixel = screen defect. Get a written commitment to replace the screen.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380fc3fdf4.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"E.02":{"title":"Touchscreen Quality & Responsiveness","where":"The 10.25-inch central infotainment touchscreen.","how":"Tap every corner and edge of the screen as well as the centre. Swipe in all directions. Check for: dead zones (areas needing extra pressure), grainy or discoloured patches, any black spots, and lagging response.","good":"Responsive touch everywhere, clear image throughout.","bad":"Dead zones, extra pressure needed in corners, grainy patches, or heavy lag.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380ed0de84.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"E.03":{"title":"All Touchscreen Menus - Navigate Through","where":"All menu sections in the infotainment system.","how":"Tap through: Home, Navigation, Media (Music, Radio, Bluetooth audio), Phone, Settings, and any Vehicle Info menus. Every option should be visible and tappable.","good":"All menus accessible, all options visible and functional.","bad":"Greyed-out items, entire menus missing, or options that cannot be tapped = software issue. Ask dealer to update.","img":""},"E.04":{"title":"Wireless Android Auto","where":"Via Settings > Connectivity, or by holding your Android phone near the car.","how":"1. Enable Android Auto on your phone. 2. Go to infotainment Settings > Connectivity > Android Auto. 3. Hold phone near the car. 4. Confirm Android Auto interface appears on car screen. 5. Test: open Google Maps - confirm it shows on cluster display as well (3XO supports cluster navigation).","good":"Phone connects wirelessly, Android Auto interface appears, navigation visible in cluster.","bad":"Will not connect, or connects but shows errors. Try on your own phone before concluding it is a car fault.","img":""},"E.05":{"title":"Wireless Apple CarPlay - Known Issue Alert","where":"Via Settings > Connectivity, SEPARATELY from Android Auto.","how":"If you have an iPhone: go to infotainment Settings > Connectivity > Apple CarPlay. Enable it. Hold iPhone near the car. Confirm CarPlay interface appears. IMPORTANT: Some early AX5 units launched with Apple CarPlay unavailable pending a software OTA update. If CarPlay does not work, ask dealer specifically about the current software version and when the CarPlay OTA was pushed for your VIN.","good":"CarPlay interface appears on the screen and is fully functional.","bad":"Does not connect. Clarify with dealer: is this the latest software with CarPlay enabled? This is a known software issue on some units - not a hardware failure.","img":""},"E.06":{"title":"All Speakers - Test Each Individually","where":"6 speakers total: front door left and right, rear door left and right, tweeter left and right.","how":"1. Play music with good dynamic range. 2. Go to infotainment Audio Settings > Balance/Fade. 3. Move balance to Front Left, Front Right, Rear Left, Rear Right in turn - listen to each speaker individually. 4. Adjust equalizer settings to confirm they change the sound.","good":"Each speaker produces clear undistorted sound at all volumes.","bad":"One speaker silent, or buzzing/crackling = blown or faulty speaker.","img":""},"E.07":{"title":"Steering-Mounted Controls","where":"Buttons on the left and right spokes of the steering wheel.","how":"With ignition on, test all buttons: volume up/down (while playing music), track skip forward/back, phone call accept, phone call reject, voice command button, and cruise control SET/cancel buttons.","good":"All buttons respond immediately to each press.","bad":"Any button that is unresponsive after a firm press.","img":""},"E.08":{"title":"USB-C Port - Charges Your Device","where":"In the centre console area below the infotainment screen.","how":"Plug your own USB-C cable and phone in. Within 10-15 seconds your phone should show it is charging. Try a second cable/phone if it fails to rule out a cable issue.","good":"Phone shows charging indicator.","bad":"No charging, or the port does not recognise the device. Try a second cable before flagging.","img":""},"E.09":{"title":"Bluetooth - Calls & Music","where":"Via infotainment Settings > Bluetooth.","how":"1. Go to Bluetooth settings and pair your phone. 2. Make a phone call - audio should come through the car speakers and microphone should pick up your voice. 3. Play music - it should stream through the car speakers.","good":"Phone pairs, call audio works through speakers, music streams correctly.","bad":"Fails to pair, or pairs but call audio is one-way, or music does not stream.","img":""},"E.10":{"title":"FM / AM Radio - Reception Check","where":"Radio section of the infotainment.","how":"Go to Radio mode. Select FM. Press Auto Scan button. In Panvel/Mumbai area you should find multiple strong FM stations. Confirm audio plays clearly on at least 3-4 stations.","good":"Multiple stations found, clear audio without heavy static.","bad":"No stations found or heavy static everywhere - unusual in urban Mumbai. May indicate antenna connection issue.","img":""},"E.11":{"title":"Adrenox Connect SIM - Verify Active","where":"Via infotainment Settings > Connected Car / Adrenox menu.","how":"1. Go to Adrenox / Connected Car settings on the screen. 2. Check it shows a network signal (SIM is active). 3. Download Mahindra Adrenox Connect app on your phone. 4. Create account with your phone number. 5. Link your car via the app. 6. Test: press Remote Door Lock from the app and confirm the car responds. Ask dealer to note subscription expiry date.","good":"Car shows network connected, app links successfully, remote features respond.","bad":"No network signal or app cannot find the car = SIM not activated. Ask dealer to activate before delivery.","img":""},"E.12":{"title":"OTA Software Updates - Check Status","where":"In infotainment Settings > Software Update or System Update menu.","how":"Navigate to the software/system settings. Look for a version number and check if any pending update is waiting.","good":"System shows the latest version installed, or an update is actively downloading.","bad":"A pending update that will not install. Ask dealer to force-update via USB during delivery.","img":""},"E.13":{"title":"MID Service Interval - Reads Correctly","where":"In the 10.25 digital cluster, accessible via the steering wheel menu/info button.","how":"Press the Menu/Info button on the left steering spoke. Scroll to Service Interval or Distance to Service. It should show a positive distance to the next service.","good":"Shows a sensible positive distance to next service (e.g., 7500 km or 10000 km from now).","bad":"Shows 0 or a negative number = service counter not reset, or car already hit its first service interval. Ask dealer to reset.","img":""},"E.14":{"title":"Dual-Zone Climate Control","where":"Climate control panel - buttons below the infotainment screen or on the touchscreen.","how":"1. Set driver temperature to 18 degrees C. 2. Set passenger temperature to 26 degrees C. 3. Wait 2-3 minutes. 4. Hold your hand in front of the driver-side and passenger-side vents separately and feel a clear temperature difference.","good":"Driver side noticeably cooler than passenger side when set differently.","bad":"Both sides feel identical regardless of settings = zoning not working.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380ed0de84.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"E.15":{"title":"AC Cools the Cabin - Performance Check","where":"Front AC vents across the dashboard.","how":"Set AC to maximum: lowest temperature, highest fan speed, fresh air mode. Hold your palm in front of the centre vents after 1-2 minutes. In June Panvel heat the air should be clearly cold.","good":"Clearly cold air from vents within 2 minutes.","bad":"Lukewarm or barely cool air after 3-4 minutes on maximum = compressor, refrigerant, or expansion valve issue.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380ed0de84.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"E.16":{"title":"Rear AC Vents - Airflow Check","where":"Rear vents at the base of the centre console facing backward, between the front seats at floor level.","how":"Run the AC. Ask companion to sit in rear seat and hold hand near the floor-level rear vents to confirm airflow.","good":"Clear airflow felt from rear vents.","bad":"No airflow from rear vents when AC is running = rear duct blocked or disconnected.","img":""},"E.17":{"title":"Rear Defogger - Heats Glass","where":"Button on climate panel showing a rectangle with horizontal parallel lines.","how":"Press the defogger button - its indicator light should illuminate. After 20-30 seconds, hold the back of your hand against the rear windshield glass - you should feel warmth along the heating wire lines.","good":"Button lights up, rear glass warms up along the wire pattern within 30 seconds.","bad":"No warmth in rear glass after 1 minute = wiring issue or fuse.","img":""},"E.18":{"title":"Front Defroster / Demister","where":"A button showing a windscreen with upward-pointing arrows.","how":"Press the front defrost button. The airflow should automatically redirect to aim at the windshield and fan should ramp up.","good":"Air redirects to windshield immediately on pressing.","bad":"Button does nothing or no change in airflow direction.","img":""},"E.19":{"title":"Sunroof - Open, Tilt & Close","where":"The single-pane electric sunroof glass. Controlled by a switch panel on the roof lining.","how":"1. Press tilt switch - rear edge should lift up. 2. Press slide/open switch - glass slides back. 3. Press close - glass returns and seals. 4. After closing, feel around the full perimeter of the sunroof frame - the seal should be flush with no gaps. 5. Check for wind noise during the drive test.","good":"Smooth quiet motor. Fully closes with no visible gaps. No wind noise at speed.","bad":"Motor that grinds, hesitates, or stops mid-travel. Visible gap in seal after closing. Wind noise at speed = known sensitivity on Mahindra sunroofs.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/6633810691f3c.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"},"E.20":{"title":"Wireless Charger Pad","where":"The flat pad in the centre console, typically below the gear selector.","how":"Place a Qi-compatible phone face-up on the pad. Within 3-5 seconds the charging indicator should appear on your phone screen. Move the phone slightly if it does not start immediately.","good":"Phone begins charging within 5 seconds.","bad":"No charging after 15 seconds in multiple positions = pad fault.","img":""},"E.21":{"title":"Push Start/Stop Button","where":"The large round button typically to the right of the steering wheel on the dashboard.","how":"With foot firmly on brake, press the button - engine starts cleanly. Press again with foot on brake - engine stops cleanly.","good":"Starts and stops cleanly on each press.","bad":"No response, or engine cranks but does not start, or intermittent operation.","img":""},"E.22":{"title":"Power Windows - All Four + Auto Function","where":"Window switches on all four door panels and the master switch panel on the driver door.","how":"1. Lower and raise each of the 4 windows. 2. For the driver window: press switch briefly down - the window should travel fully down by itself (auto-down). Press briefly up - it should close fully by itself (auto-up). 3. Check all window switch buttons have backlit illumination.","good":"All 4 windows operate. Driver window has one-touch auto up AND down. All switches backlit.","bad":"Any window that does not move, driver auto-up or auto-down not working, or switches with no backlighting.","img":""},"E.23":{"title":"Auto-Folding ORVMs (Wing Mirrors)","where":"ORVM switch on the driver door panel.","how":"1. Press the fold switch - both mirrors should fold inward simultaneously. 2. Press again - both should unfold. 3. Use the mirror adjust joystick to move each mirror up, down, left, right - all 4 directions for both mirrors. 4. Also confirm auto-folding works from the key remote lock button.","good":"Both mirrors fold/unfold simultaneously, adjust in all 4 directions.","bad":"One mirror does not fold, grinding sound during fold, or adjustment does not work in one direction.","img":""},"E.24":{"title":"Auto LED Headlamps - Auto Function","where":"Headlamp stalk and the light sensor (small oval lens on the dashboard near the base of the windshield).","how":"Set headlamp stalk to AUTO position. Cover the light sensor lens with your palm completely. Headlamps should switch on automatically within 2-3 seconds. Remove palm - they should switch off again.","good":"Headlamps turn on when sensor covered, off when uncovered.","bad":"No response to the sensor = auto function not working. Check stalk is in AUTO position first.","img":""},"E.25":{"title":"Follow-Me-Home Lights","where":"An automatic feature - headlamps stay on briefly after engine off and door lock.","how":"Park the car, switch off engine, step out, and lock with the key remote. Stand outside and observe whether the headlamps remain on for 5-15 seconds before switching off.","good":"Lights stay on briefly then switch off.","bad":"Lights go off immediately = feature disabled in settings. Check Vehicle Settings > Lights > Follow Me Home.","img":""},"E.26":{"title":"Wiper Stalk - All Speeds & Washer","where":"The stalk on the right side of the steering column.","how":"1. Turn to intermittent (INT) - single sweep every few seconds. 2. Speed 1 (LO) - continuous slower sweep. 3. Speed 2 (HI) - continuous faster sweep. 4. Push the tip of the stalk - washer fluid should spray on windshield AND wipers should sweep several times. Also test rear wiper.","good":"All wiper speeds work correctly. Washer sprays and wipers follow automatically.","bad":"Any speed that does not activate. Washer sprays but wipers do not follow.","img":""},"E.27":{"title":"Light Stalk - All Positions","where":"The stalk on the left side of the steering column.","how":"1. Position 1: parking/sidelights. 2. Position 2: low beam. 3. Pull stalk toward you briefly: high beam flash. 4. Push fully away: permanent high beam. 5. Move stalk up: right indicator. 6. Move stalk down: left indicator. 7. Light tap: 3-flash lane-change signal. 8. Press hazard button on dashboard: all four corners flash together.","good":"All positions work. Indicators flash correctly front and rear. Hazards work.","bad":"Any position that does nothing, or one indicator direction not working.","img":""},"E.28":{"title":"Horn - Test","where":"Press the centre of the steering wheel.","how":"Press and hold for 1 full second in a safe location.","good":"Loud clear horn sound.","bad":"No sound, or a weak/faint/rattling sound = horn fault.","img":""},"E.29":{"title":"Reverse Camera & Dynamic Guidelines","where":"The infotainment screen when the gear selector is in Reverse.","how":"1. Shift to R - camera image should appear immediately on the screen. 2. Check image clarity: bright, sharp, no static. 3. Look for the coloured dynamic guidelines overlaid on the image. 4. Turn the steering wheel left and right - the guidelines must bend and curve to show where the car would travel.","good":"Clear camera image, guidelines visible, guidelines bend when steering wheel turns.","bad":"Black screen in R, no guidelines, or guidelines that stay static when you steer.","img":""},"E.30":{"title":"Front Parking Sensors","where":"4 sensors embedded in the front bumper (small circles in the painted bumper).","how":"Drive slowly toward a wall from the front. When within about 1-1.5 metres, beeping should start. Getting closer makes the beeping faster. Also press the PDC toggle button to make sure sensors are enabled.","good":"Beeping starts when approaching an obstacle and increases in frequency as you get closer.","bad":"No beeps at all, or only some directions beep = sensor(s) not working.","img":""},"E.31":{"title":"Rear Parking Sensors","where":"4 sensors in the rear bumper.","how":"Shift to R and reverse slowly toward a wall or bollard. Beeping should begin at about 1 metre distance and increase rapidly as you get closer.","good":"Clear beeping that intensifies as you approach an obstacle.","bad":"No beeps when reversing near objects = sensor disconnected or faulty.","img":""},"E.32":{"title":"Auto-Dimming IRVM (Interior Mirror)","where":"The interior rear-view mirror mounted at the top centre of the windshield.","how":"In daytime: shine your phone torch from behind directly into the mirror. The mirror should darken automatically within 1-2 seconds and lighten when you remove the torch.","good":"Mirror dims within 1-2 seconds of bright light from behind.","bad":"Mirror stays uniformly bright regardless of light source = auto-dimming circuit not working.","img":""},"E.33":{"title":"Cruise Control - Set & Cancel","where":"Cruise control buttons on the left steering wheel spoke (SET, CANCEL, +, -).","how":"1. On a quiet road, accelerate to 60 km/h. 2. Press the cruise SET button. 3. Take your foot off the accelerator. 4. The car should maintain 60 km/h without your foot. 5. Adjust speed with + and -. 6. Press brake lightly - cruise cancels immediately. 7. Press RESUME - cruise re-engages to last set speed.","good":"Speed held at set value. Cancels immediately when brake is touched.","bad":"Speed drifts significantly, does not cancel on braking, or RESUME does not work.","img":""},"E.34":{"title":"Hill Start Assist","where":"An automatic system - active on any slope.","how":"Find a gentle slope (even a multi-storey car park ramp works). Stop the car fully with the brake pedal. Then release the brake pedal and wait 1-2 seconds before pressing the accelerator. The car should hold its position without rolling backwards during this brief gap.","good":"Car holds its position for 1-2 seconds after brake is released on a slope.","bad":"Car immediately rolls backward the moment you release the brake = hill start assist not activating.","img":""},"E.35":{"title":"Engine Idle Stop-Start (ISG)","where":"Works automatically at traffic stops. Look for a small A-in-circle symbol on the dashboard to confirm it is active.","how":"While driving, come to a complete standstill with brake fully pressed. After 2-3 seconds the engine should automatically switch off. When you release the brake pedal, the engine should restart instantly and smoothly within half a second.","good":"Engine stops cleanly at standstill, restarts quickly and smoothly with no rough jerk.","bad":"Engine does not stop at standstill (check if ISS toggle button is pressed), or restarts with significant delay or rough jerk.","img":""},"E.36":{"title":"Boot Light","where":"A small light inside the boot area, usually at the top or side walls.","how":"Open the tailgate in a shaded area or look carefully - there should be a visible light source.","good":"Light comes on when boot is opened.","bad":"No light = blown bulb or faulty switch. Minor but flag it before delivery.","img":""},"E.37":{"title":"Interior Lights - All Work","where":"Dome light (roof centre), map lights, and reading lights near each row.","how":"1. Press the dome light button - all interior lights should illuminate. 2. Press each individual reading light button. 3. Open a door - the appropriate courtesy light should switch on automatically.","good":"All lights work via button and auto door-trigger.","bad":"Any light that does not respond to its button.","img":""},"E.38":{"title":"Rear Child Door Locks - Both Rear Doors","where":"Small lever on the inner rear edge of each rear door, visible when door is open.","how":"Open each rear door. Find the child-lock lever (padlock symbol). Slide to locked. Close door. Try opening from inside - should NOT open. Unlock and confirm it opens normally from inside.","good":"Both rear doors correctly lock children in and correctly unlock.","bad":"Either lever stiff, missing, or not engaging properly.","img":""},"F.01":{"title":"Shift P to R to N to D Smoothly","where":"The gear selector lever in the centre console.","how":"With brake firmly pressed, slowly move the lever through P to R to N to D to S. Pause for 2 full seconds in each position. Feel and listen for the engagement in each position.","good":"A gentle smooth engagement as each gear catches. In D, a very mild forward nudge is normal for a torque-converter automatic. All positions engage within 1-2 seconds.","bad":"A hard mechanical clunk or bang at any position. Delay of more than 3 seconds to engage any gear. Violent jerk when selecting R or D.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380ed0de84.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\"><svg viewBox=\"0 0 280 115\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:280px;border-radius:8px\"><rect width=\"280\" height=\"115\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">AISIN 6AT AUTOMATIC - SHIFT CHECK</text><rect x=\"14\" y=\"24\" width=\"252\" height=\"32\" rx=\"6\" fill=\"#1e293b\"/><text x=\"40\" y=\"44\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"14\" font-weight=\"bold\" font-family=\"monospace\">P</text><text x=\"88\" y=\"44\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"14\" font-weight=\"bold\" font-family=\"monospace\">R</text><text x=\"144\" y=\"44\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"14\" font-weight=\"bold\" font-family=\"monospace\">N</text><text x=\"200\" y=\"44\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"14\" font-weight=\"bold\" font-family=\"monospace\">D</text><text x=\"248\" y=\"44\" text-anchor=\"middle\" fill=\"#f59e0b\" font-size=\"14\" font-weight=\"bold\" font-family=\"monospace\">S</text><text x=\"14\" y=\"70\" fill=\"#e2e8f0\" font-size=\"9\">Brake pressed. Move slowly P to R to N to D. Pause 2 sec each.</text><text x=\"14\" y=\"84\" fill=\"#4ade80\" font-size=\"9\">NORMAL: Gentle nudge as each gear catches. Mild lurch at D = OK.</text><text x=\"14\" y=\"98\" fill=\"#f87171\" font-size=\"9\">FLAG: Harsh clunk, bang, or violent jerk between any positions.</text><text x=\"14\" y=\"110\" fill=\"#f59e0b\" font-size=\"8\">Also test D to R to D repeatedly 4-5 times - each should be smooth.</text></svg>"},"F.02":{"title":"D to R Jerk Check - Critical AT Test","where":"The gear selector, while stationary.","how":"While stationary with brake pressed: shift from D to R slowly. Pause 2 seconds. Shift back to D. Repeat this 4-5 times. Note the engagement feel each time.","good":"Smooth consistent transition each time. The mild lurch typical of a torque-converter at very low speeds is acceptable.","bad":"A hard bang, a violent jerk, or severity increasing with repetition = AT control unit or gearbox calibration issue.","img":"<img src=\"https://media.zigcdn.com/media/content/2024/May/663380ed0de84.jpg?tr=w-560\" style=\"width:100%;border-radius:8px;margin-bottom:6px;display:block\" onerror=\"this.style.display='none'\" loading=\"lazy\" referrerpolicy=\"no-referrer\"><svg viewBox=\"0 0 280 115\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:280px;border-radius:8px\"><rect width=\"280\" height=\"115\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">AISIN 6AT AUTOMATIC - SHIFT CHECK</text><rect x=\"14\" y=\"24\" width=\"252\" height=\"32\" rx=\"6\" fill=\"#1e293b\"/><text x=\"40\" y=\"44\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"14\" font-weight=\"bold\" font-family=\"monospace\">P</text><text x=\"88\" y=\"44\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"14\" font-weight=\"bold\" font-family=\"monospace\">R</text><text x=\"144\" y=\"44\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"14\" font-weight=\"bold\" font-family=\"monospace\">N</text><text x=\"200\" y=\"44\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"14\" font-weight=\"bold\" font-family=\"monospace\">D</text><text x=\"248\" y=\"44\" text-anchor=\"middle\" fill=\"#f59e0b\" font-size=\"14\" font-weight=\"bold\" font-family=\"monospace\">S</text><text x=\"14\" y=\"70\" fill=\"#e2e8f0\" font-size=\"9\">Brake pressed. Move slowly P to R to N to D. Pause 2 sec each.</text><text x=\"14\" y=\"84\" fill=\"#4ade80\" font-size=\"9\">NORMAL: Gentle nudge as each gear catches. Mild lurch at D = OK.</text><text x=\"14\" y=\"98\" fill=\"#f87171\" font-size=\"9\">FLAG: Harsh clunk, bang, or violent jerk between any positions.</text><text x=\"14\" y=\"110\" fill=\"#f59e0b\" font-size=\"8\">Also test D to R to D repeatedly 4-5 times - each should be smooth.</text></svg>"},"F.03":{"title":"Gearbox Noise in Motion","where":"Inside the cabin while driving at various speeds.","how":"Drive at 30, 60, and 80 km/h. At each speed, listen specifically for any whining sound that changes pitch with speed or when the transmission is shifting gears.","good":"Quiet smooth gear changes with no unusual sounds.","bad":"A whine or hum that changes pitch with road speed = transmission bearing or fluid issue.","img":""},"F.04":{"title":"Engine Idle Noise Inside Cabin","where":"Sitting inside the car with engine running and car stationary.","how":"Sit in driver seat, engine idling, windows up. Listen for any rattles or unusual sounds from under the bonnet. Rest your hand on the steering wheel and feel the vibration character.","good":"Steady even idle. Light 3-cylinder thrum is completely normal.","bad":"Knocking, harsh rattling, or uneven hunting idle (RPM going up and down irregularly).","img":""},"F.05":{"title":"Turbo Petrol Power Delivery","where":"Felt through the accelerator during the test drive.","how":"From about 20-30 km/h, press the accelerator progressively and firmly. Power from the 1.2L mStallion turbo should build smoothly from around 1500-2000 RPM with a noticeable surge in the mid-range.","good":"Strong smooth progressive power build from low RPM.","bad":"Hesitation, stumbling, or a flat dead zone in the power delivery especially under hard acceleration = possible fuelling or turbo issue.","img":""},"F.06":{"title":"Steering Full-Lock - No Noises","where":"The steering rack and front driveshafts - check during low-speed manoeuvring.","how":"At very low speed (walking pace during a U-turn), turn the steering wheel to full lock left, hold briefly, then full lock right. Listen carefully throughout.","good":"Completely silent steering to full lock in both directions.","bad":"Clicking (CV joint), clunking (suspension ball joint), or grinding (rack issue) at full lock.","img":""},"F.07":{"title":"Steering Self-Centring After Turns","where":"The steering wheel - check after completing a corner.","how":"After turning a corner at normal speed, let the wheel return on its own without holding it. It should naturally begin straightening as the car returns to a straight line.","good":"Wheel begins returning to centre naturally after a corner.","bad":"Wheel that stays turned and requires you to manually return it = loss of castor feel or geometric issue.","img":""},"F.08":{"title":"Brake Pedal Feel & Stopping Power","where":"The brake pedal under your right foot.","how":"1. Gentle brake - pedal should feel firm and begin resisting well before the floor. 2. Medium brake from 40 km/h - confident progressive slowing. 3. Harder stop from 40 km/h - car should slow strongly in a straight line. 4. Check: pedal should NOT go low toward the floor before braking effect begins.","good":"Firm progressive pedal. Car stops confidently in a straight line.","bad":"Spongy/soft pedal that travels a lot before biting (air in hydraulic lines). Car pulling to one side. Vibration through the pedal under moderate braking.","img":""},"F.09":{"title":"ABS - Hard Braking Test","where":"A safe quiet section of road or empty car park.","how":"At 40-50 km/h, apply the brakes as HARD as you possibly can in one firm stomp and HOLD. You should feel the brake pedal pulsing or vibrating under your foot - this is the ABS pump cycling. The car should slow and stop in a straight line.","good":"Pedal pulses rhythmically under hard braking. Car stops in a straight line.","bad":"No pedal pulsation and you hear tyre screech with wheels locking = ABS not activating. Serious safety issue.","img":""},"F.10":{"title":"Suspension Over Speed Breakers","where":"The suspension - felt and heard when going over a speed breaker.","how":"Drive over a normal road speed breaker at normal slow speed (10-15 km/h). Feel the suspension absorb the bump. Listen for any abnormal sounds.","good":"Controlled firm absorption. Car settles in one motion with no secondary bounce.","bad":"A loud clunk or knock from under the car = loose suspension component. Clunking over bumps should be investigated before delivery.","img":""},"F.11":{"title":"Shock Absorber Bounce Test","where":"Outside the car at each of the four corners.","how":"Place both palms on one corner of the car and push down HARD twice to compress the suspension, then release. Count how many times the car body bounces.","good":"The car settles after just ONE bounce.","bad":"The car continues bouncing 2-3 more times after release = shock absorber is weak or damaged.","img":"<svg viewBox=\"0 0 280 118\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:280px;border-radius:8px\"><rect width=\"280\" height=\"118\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">SHOCK ABSORBER BOUNCE TEST</text><rect x=\"10\" y=\"24\" width=\"124\" height=\"66\" rx=\"5\" fill=\"#1e2d40\"/><text x=\"72\" y=\"40\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"9\" font-weight=\"bold\">GOOD - 1 bounce</text><rect x=\"44\" y=\"50\" width=\"56\" height=\"28\" rx=\"4\" fill=\"#1f5fa6\"/><line x1=\"72\" y1=\"50\" x2=\"72\" y2=\"30\" stroke=\"#4ade80\" stroke-width=\"2\"/><text x=\"85\" y=\"34\" fill=\"#4ade80\" font-size=\"8\">Press down</text><text x=\"72\" y=\"96\" text-anchor=\"middle\" fill=\"#86efac\" font-size=\"8\">Settles in ONE bounce ok</text><rect x=\"146\" y=\"24\" width=\"124\" height=\"66\" rx=\"5\" fill=\"#2d1414\"/><text x=\"208\" y=\"40\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"9\" font-weight=\"bold\">BAD - keeps bouncing</text><rect x=\"180\" y=\"50\" width=\"56\" height=\"28\" rx=\"4\" fill=\"#7f1d1d\"/><line x1=\"208\" y1=\"50\" x2=\"208\" y2=\"30\" stroke=\"#f87171\" stroke-width=\"2\"/><text x=\"208\" y=\"96\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"8\">Bounces 2-3x = worn shock</text><text x=\"14\" y=\"108\" fill=\"#475569\" font-size=\"8\">Test all 4 corners. Press down firmly on each. Release. Count bounces.</text></svg>"},"F.12":{"title":"BSR - Buzzes, Squeaks & Rattles","where":"Inside the cabin while driving on slightly rough road.","how":"Drive on a road with minor undulations or small bumps. Keep windows up. Listen for: buzzing from the dashboard or infotainment join, squeaking from door panels or roof lining, rattling from any loose trim. Also gently push dashboard panels with your palm while driving to replicate any buzz.","good":"Quiet rattle-free interior.","bad":"Any rattle or buzz - especially common around the infotainment surround on some early 3XO units. Note location precisely and ask dealer to investigate.","img":""},"F.13":{"title":"NVH Above 40 km/h","where":"Inside the cabin at cruising speed.","how":"Accelerate to 50-60 km/h and cruise for 30 seconds. Listen for: road noise coming up through the floor, tyre noise (humming or drumming), and wind noise around the A-pillars or sunroof. Also feel for vibration through the seat or steering wheel.","good":"Background noise at acceptable levels. The 3XO is reasonably well-insulated for its class.","bad":"Loud tyre drumming, wind rush around A-pillars or roof, or vibration through steering wheel or seat at highway speeds.","img":""},"F.14":{"title":"Straight-Line Tracking - Wheel Alignment","where":"On a flat straight road at 50-60 km/h.","how":"On a clearly straight level road with no camber, hold the wheel lightly and then briefly remove both hands for 5 seconds. Watch whether the car tracks straight or drifts to one side. Road camber can cause a slight drift - test on a flat section.","good":"Car continues straight without pulling to either side.","bad":"Car drifts consistently to one side = wheel alignment off. Ask dealer to perform 4-wheel alignment before delivery.","img":""},"F.15":{"title":"All Gauges Reading Correctly","where":"The 10.25 digital instrument cluster.","how":"While driving, confirm: speedometer reads a plausible speed (compare to GPS on your phone). Fuel gauge shows same level as before the drive. Temperature gauge is in mid-range after warm-up (not at lowest, not in red).","good":"All gauges show sensible consistent readings.","bad":"Speedometer frozen at zero. Fuel gauge not moving. Temperature immediately going high = overheating risk.","img":""},"F.16":{"title":"Exhaust Smoke Colour - Watch from Behind","where":"The exhaust tailpipe at the rear. Have companion watch from outside the car.","how":"Ask companion to watch the tailpipe as you: 1. Start engine from cold. 2. Rev to 3000 RPM and hold briefly. 3. Accelerate hard from standstill.","good":"No visible smoke under normal conditions. A faint white puff only on initial cold start (condensation) = normal. Disappears within 30 seconds.","bad":"Persistent blue smoke = oil burning. Steady white smoke = coolant in combustion. Black smoke = overly rich fuel mixture. All are serious faults.","img":"<svg viewBox=\"0 0 280 112\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:280px;border-radius:8px\"><rect width=\"280\" height=\"112\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">EXHAUST SMOKE COLOUR GUIDE</text><rect x=\"10\" y=\"24\" width=\"60\" height=\"66\" rx=\"4\" fill=\"#0f1a0f\"/><text x=\"40\" y=\"50\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"9\" font-weight=\"bold\">NONE</text><text x=\"40\" y=\"63\" text-anchor=\"middle\" fill=\"#86efac\" font-size=\"8\">Normal</text><text x=\"40\" y=\"82\" text-anchor=\"middle\" fill=\"#4ade80\" font-size=\"16\">&#10003;</text><rect x=\"78\" y=\"24\" width=\"58\" height=\"66\" rx=\"4\" fill=\"#1a1a3a\"/><text x=\"107\" y=\"50\" text-anchor=\"middle\" fill=\"#818cf8\" font-size=\"9\" font-weight=\"bold\">BLUE</text><text x=\"107\" y=\"63\" text-anchor=\"middle\" fill=\"#a5b4fc\" font-size=\"8\">Oil burning</text><text x=\"107\" y=\"82\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"16\">&#10007;</text><rect x=\"144\" y=\"24\" width=\"58\" height=\"66\" rx=\"4\" fill=\"#1a1a1a\"/><text x=\"173\" y=\"50\" text-anchor=\"middle\" fill=\"#e2e8f0\" font-size=\"9\" font-weight=\"bold\">WHITE</text><text x=\"173\" y=\"63\" text-anchor=\"middle\" fill=\"#cbd5e1\" font-size=\"8\">Coolant in fuel</text><text x=\"173\" y=\"82\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"16\">&#10007;</text><rect x=\"210\" y=\"24\" width=\"58\" height=\"66\" rx=\"4\" fill=\"#111\"/><text x=\"239\" y=\"50\" text-anchor=\"middle\" fill=\"#6b7280\" font-size=\"9\" font-weight=\"bold\">BLACK</text><text x=\"239\" y=\"63\" text-anchor=\"middle\" fill=\"#6b7280\" font-size=\"8\">Rich fuel mix</text><text x=\"239\" y=\"82\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"16\">&#10007;</text><text x=\"14\" y=\"105\" fill=\"#475569\" font-size=\"7\">Light white puff on cold morning = condensation = normal. Steady colour = serious fault.</text></svg>"},"F.17":{"title":"Coolant Temperature Gauge","where":"Temperature gauge in the digital cluster.","how":"After 10-15 minutes of driving (especially with AC on), check where the temperature gauge sits. It should be stable around the midpoint.","good":"Temperature stable at approximately the midpoint of the gauge.","bad":"Temperature climbing toward or entering the red zone = overheating. Stop immediately and switch off engine. Do NOT continue driving.","img":""},"F.18":{"title":"AC Effect on Engine Power","where":"Felt while driving with AC on at city speeds.","how":"Drive at 30-40 km/h. Switch AC on. Notice a brief momentary drop in power (normal for all petrol cars) but confirm the engine continues to pull normally.","good":"Momentary slight power drop when AC compressor kicks in = completely normal. Car then continues pulling normally.","bad":"Engine feels severely underpowered with AC on, or idle becomes very rough with AC engaged = AC compressor issue or idle control problem.","img":""},"F.19":{"title":"Odometer at End of Test Drive","where":"The odometer display in the digital cluster.","how":"Note the reading at the start and end of the test drive. A new car in Panvel should show under approximately 100 km total. Significantly higher odometer = the car may have been used as a test/demo vehicle.","good":"Odometer increases normally during the drive. Total at delivery under 100 km.","bad":"Odometer that does not change during your test drive = tampered. Total over 100-150 km with no explanation = query why.","img":""},"G.01":{"title":"New Fluid Leaks After Drive","where":"Under the bonnet, looking at the engine bay after the car has been driven and parked.","how":"After returning from the test drive, open the bonnet and scan the engine bay for any new wet patches or drips that were not present before the drive. Hot engines under pressure can reveal leaks not visible when cold.","good":"Engine bay remains dry after the drive.","bad":"Any new wet patches = an active pressurised leak that only appears at running temperature and pressure.","img":""},"G.02":{"title":"Ground Under Car - After Drive","where":"The parking surface directly under the entire car.","how":"After parking after the test drive, step back and look at the ground under all sections of the car.","good":"Dry, or just a small clear water drip from the AC condensation drain = normal.","bad":"Any oily or coloured puddle under any part of the car.","img":""},"G.03":{"title":"Coolant Cap Properly Seated","where":"The coolant reservoir cap in the engine bay.","how":"ONLY if engine has cooled - check visually that the coolant cap is firmly in place. Do not open it if the engine is still warm.","good":"Cap firmly in position properly sealed.","bad":"Cap loose or left off after the dealer checked fluids.","img":""},"G.04":{"title":"Re-Check Oil & Coolant After Drive","where":"The dipstick and coolant reservoir.","how":"Wait 15-20 minutes after the drive for the engine to cool somewhat. Then re-check: 1. Oil dipstick level using the 3-step process. 2. Coolant reservoir level on the side markings.","good":"Levels are the same as pre-drive.","bad":"Levels have noticeably dropped compared to your pre-drive reading = a leak was active during the drive.","img":"<svg viewBox=\"0 0 290 165\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:290px;border-radius:8px\"><rect width=\"290\" height=\"165\" rx=\"8\" fill=\"#0f172a\"/><text x=\"14\" y=\"16\" fill=\"#94a3b8\" font-size=\"10\" font-weight=\"bold\">HOW TO READ THE OIL DIPSTICK</text><circle cx=\"28\" cy=\"36\" r=\"9\" fill=\"#1f5fa6\"/><text x=\"28\" y=\"40\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"9\" font-weight=\"bold\">1</text><text x=\"44\" y=\"34\" fill=\"#e2e8f0\" font-size=\"9\">Pull out. Wipe clean with cloth.</text><text x=\"44\" y=\"46\" fill=\"#94a3b8\" font-size=\"8\">Engine cold + car on flat ground.</text><circle cx=\"28\" cy=\"62\" r=\"9\" fill=\"#1f5fa6\"/><text x=\"28\" y=\"66\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"9\" font-weight=\"bold\">2</text><text x=\"44\" y=\"60\" fill=\"#e2e8f0\" font-size=\"9\">Push fully back in. Count to 3.</text><circle cx=\"28\" cy=\"86\" r=\"9\" fill=\"#1f5fa6\"/><text x=\"28\" y=\"90\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"9\" font-weight=\"bold\">3</text><text x=\"44\" y=\"84\" fill=\"#e2e8f0\" font-size=\"9\">Pull out again. READ the oil film.</text><rect x=\"48\" y=\"100\" width=\"7\" height=\"52\" rx=\"3\" fill=\"#475569\"/><rect x=\"44\" y=\"120\" width=\"15\" height=\"2.5\" rx=\"1\" fill=\"#f59e0b\"/><text x=\"64\" y=\"123\" fill=\"#f59e0b\" font-size=\"8\" font-weight=\"bold\">MAX</text><rect x=\"44\" y=\"140\" width=\"15\" height=\"2.5\" rx=\"1\" fill=\"#f59e0b\"/><text x=\"64\" y=\"143\" fill=\"#f59e0b\" font-size=\"8\" font-weight=\"bold\">MIN</text><rect x=\"44\" y=\"123\" width=\"15\" height=\"17\" fill=\"rgba(34,197,94,0.3)\"/><text x=\"86\" y=\"133\" fill=\"#4ade80\" font-size=\"9\">Level here = OK</text><rect x=\"14\" y=\"148\" width=\"13\" height=\"10\" rx=\"2\" fill=\"#c8922a\"/><text x=\"32\" y=\"157\" fill=\"#86efac\" font-size=\"8\">Amber/honey = Fresh</text><rect x=\"130\" y=\"148\" width=\"13\" height=\"10\" rx=\"2\" fill=\"#120800\"/><text x=\"148\" y=\"157\" fill=\"#f87171\" font-size=\"8\">Dark/black = Flag</text><rect x=\"210\" y=\"148\" width=\"13\" height=\"10\" rx=\"2\" fill=\"#e8e8e0\"/><text x=\"228\" y=\"157\" fill=\"#ef4444\" font-size=\"8\">Milky = SERIOUS</text></svg>"},"H.01":{"title":"Invoice - Verify Every Field","where":"The purchase invoice given by the dealer.","how":"Read every field: buyer name and address, variant (AX5 PM AT BS6.2), fuel type (Petrol), transmission (Automatic), colour (Stealth Black), chassis number (T2F82490), engine number (NWTZF07037), VIN (MA1NS2NWPT2F82490), ex-showroom price, all taxes (GST cess), RTO/road-tax amount, insurance amount, and any accessory charges. Compare every number to your booking confirmation and receipts.","good":"Every single field matches your booking exactly.","bad":"Wrong chassis/engine number, wrong variant, overstated taxes or registration charges (a common dealer overcharge), or any price mismatch. Do NOT sign until every discrepancy is corrected.","img":""},"H.02":{"title":"Form 21 - Sale Certificate","where":"A specific form issued by the dealer - the legal document confirming the sale.","how":"Ask for Form 21. Verify: your full name and address are correctly printed. Chassis number and engine number match your car exactly. The dealer stamp and signature are present. This form is required by the RTO for vehicle registration.","good":"Form 21 present correctly filled dealer-stamped and signed.","bad":"Missing Form 21 or wrong details. Registration will fail without this.","img":""},"H.03":{"title":"Form 22 - Roadworthiness Certificate","where":"Issued by Mahindra (the manufacturer), given to you at delivery.","how":"Confirm Form 22 is present and matches your vehicle chassis number. This certificate from Mahindra attests that the car meets all current emission and safety standards. A valid Form 22 means you do NOT need a separate PUC certificate for the first year after registration.","good":"Form 22 present with matching chassis number.","bad":"Missing Form 22 = RTO will reject registration.","img":""},"H.04":{"title":"Temporary Registration (TR) Plate","where":"A paper or card TR plate issued by the dealer, physically fitted on the car (usually rear), with supporting documents in the glovebox.","how":"1. Confirm the TR number is applied for and received. 2. The TR plate must be physically on the car before you drive off. 3. In Maharashtra: TR is valid for 7 days for private vehicles, extendable to 30 days. 4. You must apply for permanent registration within 7 days. Without a valid TR you cannot legally drive on public roads.","good":"TR plate on car, supporting TR papers in glovebox, dealer confirms submission.","bad":"No TR plate = do NOT drive off dealer premises without it. Ask the dealer to apply first.","img":""},"H.05":{"title":"Insurance Policy - VIN Must Match","where":"The insurance policy document (physical or digital PDF).","how":"Read the chassis/VIN number printed on the insurance policy. Compare it character by character to your VIN: MA1NS2NWPT2F82490. They must match exactly. Also confirm the policy start date is your delivery date and the policy is in your name.","good":"Insurance shows VIN MA1NS2NWPT2F82490, active from delivery date, in your name.","bad":"Wrong VIN on policy = your specific car is NOT insured. Must be corrected before driving. Common error when policy is pre-issued.","img":""},"H.06":{"title":"Mahindra Warranty Card - Stamped & Valid","where":"A card or booklet in the owner document packet.","how":"Confirm the warranty card is present, stamped with the dealer stamp, and dated. Standard Mahindra warranty: 3 years / unlimited kilometres. Check the terms state this clearly. You can extend to 5 years for approximately Rs 15000-20000.","good":"Warranty card present, dealer-stamped and dated, states 3 years/unlimited km.","bad":"Missing or unstamped warranty card = warranty may not be honoured during a claim. Get it stamped before leaving.","img":""},"H.07":{"title":"Owner's Manual, Service Booklet & Emergency Card","where":"Usually in the glovebox or in a document pouch in the boot.","how":"Open the glovebox and look for: the owner manual (a large book describing all features), the service booklet (smaller booklet with service intervals and dealership stamps pages), and the emergency contact card.","good":"All three items present.","bad":"Missing items = ask the dealer to provide before you leave.","img":""},"H.08":{"title":"Fastag - Affixed & Registered","where":"On the inside of the windshield near the top centre, behind the rear-view mirror area.","how":"1. Confirm the Fastag sticker is physically affixed to the windshield. 2. Confirm the dealer has registered it to a bank/payment account. 3. Later you can top up and verify at fastag.ihmcl.com or via your bank FASTag section.","good":"Fastag sticker on windshield, registered to a payment account.","bad":"Missing Fastag = mandatory for using any toll plaza in India. Without it you pay double at tolls.","img":""},"H.09":{"title":"Adrenox Connect Subscription - Active","where":"Via infotainment Settings > Connected Car, and in your Adrenox Connect phone app account.","how":"Ask the dealer: how long is the initial Adrenox subscription? Confirm it is registered to your phone number/email. Note the exact expiry date. Confirm you can access the car remotely from the app.","good":"Active subscription linked to your account with known expiry date.","bad":"Subscription not set up or expiry date unknown = ask dealer to complete this before delivery.","img":""},"H.10":{"title":"Both Key Sets - All Remote Functions","where":"You should receive exactly 2 identical key fobs.","how":"For each key, test all remote functions: 1. Press lock - hazard lights flash once and ORVMs should fold. 2. Press unlock - hazard lights flash twice. 3. Press boot release button - tailgate opens. 4. Also test if the physical key blade inside the fob works in the driver door (emergency use). Do this for BOTH keys.","good":"Both keys perform all three functions correctly.","bad":"One key that does not work = needs reprogramming or battery replacement. Get it fixed before leaving.","img":""},"H.11":{"title":"Floor Mats - Present & Secured","where":"Under all 5 seat positions.","how":"Check all 5 positions have mats (driver, front passenger, and 3 rear). Most critically: the DRIVER mat must be anchored to the floor hooks - confirm the mat hooks are engaged. An unanchored driver mat can slide under the pedals and cause a dangerous jam.","good":"All mats present. Driver mat fully hooked/anchored.","bad":"Missing mats or driver mat not hooked = safety concern. Get hooked before driving.","img":""},"H.12":{"title":"Body Cover - Present If Ordered","where":"In the boot, usually in a cloth/plastic bag.","how":"If a body cover was part of your order: confirm the bag is in the boot and the cover is inside.","good":"Cover present in its bag.","bad":"Missing = flag before signing. Do not leave without it.","img":""},"H.13":{"title":"All Ordered Accessories - Verify Each","where":"Refer to your accessories invoice item by item.","how":"Go through your accessories invoice one line at a time and physically confirm each item is present and fitted. Common accessories: mud flaps, body side mouldings, seat covers, dash cam, etc.","good":"Every accessory on the invoice is physically present and fitted.","bad":"Any missing accessory = flag before signing the delivery receipt.","img":""},"H.14":{"title":"Fuel Level at Delivery & Odometer","where":"Fuel gauge and odometer in the digital cluster.","how":"1. Note the fuel gauge level - ideally at least 1/4 tank. 2. Note the total odometer reading. For a new car straight from Nashik plant to Panvel, odometer under 100 km is normal. If significantly more, ask why - it may have been used as a test/demo vehicle.","good":"At least 1/4 fuel or as agreed. Odometer under 100 km for a fresh Nashik delivery.","bad":"Near-empty tank = ask for top-up or a voucher before leaving. Odometer over 150 km = needs explanation.","img":""}};
+
+loadState();
+buildUI();
+updateScore();
+
+function openHelp(id){
+  const d=HELP[id];
+  if(!d)return;
+  document.getElementById('help-title-text').textContent=(d.title||id);
+  const body=document.getElementById('help-body');
+  let html='';
+  if(d.img) html+='<div class="help-img-wrap">'+d.img+'</div>';
+  if(d.where) html+=`<div class="hb"><div class="hb-lbl lb-w">&#128205; Where to look</div><div class="hb-txt">${d.where}</div></div>`;
+  if(d.how)   html+=`<div class="hb"><div class="hb-lbl lb-h">&#128070; How to check</div><div class="hb-txt">${d.how}</div></div>`;
+  if(d.good)  html+=`<div class="hb"><div class="hb-lbl lb-g">&#10003; Normal / OK</div><div class="hb-txt">${d.good}</div></div>`;
+  if(d.bad)   html+=`<div class="hb"><div class="hb-lbl lb-b">&#10007; Problem / Flag</div><div class="hb-txt">${d.bad}</div></div>`;
+  body.innerHTML=html;
+  document.getElementById('help-modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeHelp(){
+  document.getElementById('help-modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+const _helpModal = document.getElementById('help-modal');
+if(_helpModal) _helpModal.addEventListener('click',function(e){if(e.target===this)closeHelp();});
+
+</script>
+
+<div id="help-modal">
+  <div class="help-box">
+    <div class="help-hdr">
+      <div class="help-title" id="help-title-text">How to Check</div>
+      <button class="help-close" onclick="closeHelp()">&#x2715;</button>
+    </div>
+    <div class="help-body" id="help-body"></div>
+  </div>
+</div>
+</body>
+</html>
